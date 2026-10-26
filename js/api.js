@@ -48,6 +48,9 @@ export async function getCities(countryName) {
     stations.forEach(station => {
         let city = station.city || station.state || '';
         city = city.trim();
+        if (city.toLowerCase().startsWith('lima')) {
+            city = 'Lima';
+        }
         if (city.length > 2) {
             city = city.charAt(0).toUpperCase() + city.slice(1);
             cityMap.set(city, (cityMap.get(city) || 0) + 1);
@@ -141,9 +144,86 @@ export async function getTopStations(limit = 50) {
     return enrichWithWhatsApp(data || []);
 }
 
+// --- VERIFIED / VIP PERUVIAN STATIONS ---
+export const VERIFIED_PERU_STATIONS = [
+    {
+        stationuuid: 'pe-crp-radiomar-1063',
+        name: 'Radiomar 106.3 FM',
+        url: 'https://mdstrm.com/audio/6839e261d2efddf5bfbc2d3d/icecast.audio',
+        url_resolved: 'https://mdstrm.com/audio/6839e261d2efddf5bfbc2d3d/icecast.audio',
+        homepage: 'https://radiomar.pe/',
+        favicon: 'https://mmo.aiircdn.com/766/66390ff00cacd.png',
+        tags: 'salsa, tropical, timba, musica peruana',
+        country: 'Peru',
+        countrycode: 'PE',
+        state: 'Lima',
+        city: 'Lima',
+        codec: 'AAC',
+        bitrate: 128,
+        whatsapp: '51984123251'
+    },
+    {
+        stationuuid: 'pe-crp-magica-883',
+        name: 'Radio Mágica 88.3 FM',
+        url: 'https://mdstrm.com/audio/6839e28eb3fdc597ac2e2e43/icecast.audio',
+        url_resolved: 'https://mdstrm.com/audio/6839e28eb3fdc597ac2e2e43/icecast.audio',
+        homepage: 'https://radiomagica.pe/',
+        favicon: 'https://mmo.aiircdn.com/766/64637f9984614.png',
+        tags: 'classic rock, oldies, 60s, 70s, 80s, musica en ingles',
+        country: 'Peru',
+        countrycode: 'PE',
+        state: 'Lima',
+        city: 'Lima',
+        codec: 'AAC',
+        bitrate: 128,
+        whatsapp: '51945194220'
+    },
+    {
+        stationuuid: 'pe-crp-ritmo-romantica-931',
+        name: 'Radio Ritmo Romántica 93.1 FM',
+        url: 'https://mdstrm.com/audio/6839e2376607bdf6b2fcde27/icecast.audio',
+        url_resolved: 'https://mdstrm.com/audio/6839e2376607bdf6b2fcde27/icecast.audio',
+        homepage: 'https://ritmoromantica.pe/',
+        favicon: 'https://mmo.aiircdn.com/766/6a97035cd37a8910818.png',
+        tags: 'baladas, pop latino, romantica, amor, bachata',
+        country: 'Peru',
+        countrycode: 'PE',
+        state: 'Lima',
+        city: 'Lima',
+        codec: 'AAC',
+        bitrate: 128,
+        whatsapp: '51958938400'
+    },
+    {
+        stationuuid: 'pe-crp-la-inolvidable-937',
+        name: 'Radio La Inolvidable 93.7 FM',
+        url: 'https://mdstrm.com/audio/6839e24cf4eacd81ada4e6b4/icecast.audio',
+        url_resolved: 'https://mdstrm.com/audio/6839e24cf4eacd81ada4e6b4/icecast.audio',
+        homepage: 'https://lainolvidable.pe/',
+        favicon: 'https://mmo.aiircdn.com/766/69c18f5b26674.png',
+        tags: 'baladas del recuerdo, boleros, clasicos, nueva ola, 70s, 80s',
+        country: 'Peru',
+        countrycode: 'PE',
+        state: 'Lima',
+        city: 'Lima',
+        codec: 'AAC',
+        bitrate: 128,
+        whatsapp: '51938239747'
+    }
+];
+
 export async function getTopCountryStations(countryName, limit = 10) {
     const data = await fetchWithFallback(`/stations/search?country=${encodeURIComponent(countryName)}&hidebroken=true&order=clickcount&reverse=true&limit=${limit}`);
-    return enrichWithWhatsApp(data || []);
+    let stations = data || [];
+    if (countryName && countryName.toLowerCase().includes('peru')) {
+        const targetKeywords = ['radiomar', 'magica', 'mágica', 'ritmo romantica', 'ritmo romántica', 'la inolvidable', 'inolvidable'];
+        stations = stations.filter(s => {
+            const nameLow = (s.name || '').toLowerCase();
+            return !targetKeywords.some(kw => nameLow.includes(kw));
+        });
+        stations = [...VERIFIED_PERU_STATIONS, ...stations];
+    }
+    return enrichWithWhatsApp(stations.slice(0, limit));
 }
 
 export async function getStations(countryName, cityName, limit = 100) {
@@ -167,6 +247,20 @@ export async function getStations(countryName, cityName, limit = 100) {
         console.log(`No exact city matches for ${cityName}, trying broader state match...`);
         const broaderEndpoint = `/stations/search?country=${encodeURIComponent(countryName)}&state=${encodeURIComponent(cityName)}&hidebroken=true&order=clickcount&reverse=true&limit=500`;
         stations = await fetchWithFallback(broaderEndpoint);
+        stations = stations || [];
+    }
+
+    // Curated & Verified Peruvian Stations Integration
+    if (countryName.toLowerCase().includes('peru')) {
+        const isLima = !cityName || cityName.toLowerCase().includes('lima');
+        if (isLima) {
+            const targetKeywords = ['radiomar', 'magica', 'mágica', 'ritmo romantica', 'ritmo romántica', 'la inolvidable', 'inolvidable'];
+            stations = stations.filter(s => {
+                const nameLow = (s.name || '').toLowerCase();
+                return !targetKeywords.some(kw => nameLow.includes(kw));
+            });
+            stations = [...VERIFIED_PERU_STATIONS, ...stations];
+        }
     }
 
     return enrichWithWhatsApp(stations.slice(0, limit));

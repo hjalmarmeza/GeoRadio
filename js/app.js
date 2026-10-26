@@ -319,14 +319,14 @@ function setupEventListeners() {
         const term = normalizeText(e.target.value);
 
         if (state.currentView === 'explore') {
-            const filtered = state.stations.filter(s => normalizeText(s.name).includes(term));
+            const filtered = state.stations.filter(s => normalizeText(s.name).includes(term) || normalizeText(s.tags).includes(term));
             renderStationsList(el.stationsGrid, filtered);
         } else if (state.currentView === 'favorites') {
             const favs = Storage.getFavoriteStations();
-            const filtered = favs.filter(s => normalizeText(s.name).includes(term));
+            const filtered = favs.filter(s => normalizeText(s.name).includes(term) || normalizeText(s.tags).includes(term));
             renderStationsList(el.favoritesGrid, filtered);
         } else if (state.currentView === 'trends') {
-            const filtered = state.trends.filter(s => normalizeText(s.name).includes(term));
+            const filtered = state.trends.filter(s => normalizeText(s.name).includes(term) || normalizeText(s.tags).includes(term));
             renderStationsList(el.trendsGrid, filtered);
         }
     });
@@ -523,7 +523,7 @@ function switchView(viewName) {
         if (state.stations && state.stations.length > 0) {
             const term = el.searchInput ? el.searchInput.value : '';
             if (term) {
-                const filtered = state.stations.filter(s => normalizeText(s.name).includes(normalizeText(term)));
+                const filtered = state.stations.filter(s => normalizeText(s.name).includes(normalizeText(term)) || normalizeText(s.tags).includes(normalizeText(term)));
                 renderStationsList(el.stationsGrid, filtered);
             } else {
                 renderStationsList(el.stationsGrid, state.stations);
