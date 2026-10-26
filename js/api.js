@@ -51,6 +51,9 @@ export async function getCities(countryName) {
         if (city.toLowerCase().startsWith('lima')) {
             city = 'Lima';
         }
+        if (city.toLowerCase().startsWith('new york')) {
+            city = 'New York';
+        }
         if (city.length > 2) {
             city = city.charAt(0).toUpperCase() + city.slice(1);
             cityMap.set(city, (cityMap.get(city) || 0) + 1);
@@ -97,6 +100,9 @@ const WHATSAPP_DIRECTORY = {
     'Radio Inca Sat': '51958731870',
 
     // USA
+    'La Mega 97.9 FM (New York)': '12123159790',
+    'La Mega 97.9': '12123159790',
+    'WSKQ': '12123159790',
     'Mega 97.9': '12123159790', // WSKQ-FM New York
     // Many US stations use SMS shortcodes (e.g. Z100 is 55100), not WhatsApp.
 
@@ -212,6 +218,26 @@ export const VERIFIED_PERU_STATIONS = [
     }
 ];
 
+// --- VERIFIED / VIP NEW YORK STATIONS ---
+export const VERIFIED_NY_STATIONS = [
+    {
+        stationuuid: 'us-sbs-mega-979-ny',
+        name: 'La Mega 97.9 FM (New York)',
+        url: 'https://liveaudio.lamusica.com/NY_WSKQ_icy',
+        url_resolved: 'https://liveaudio.lamusica.com/NY_WSKQ_icy',
+        homepage: 'https://lamega.com/',
+        favicon: 'https://cdn-radiotime-logos.tunein.com/s27457q.png',
+        tags: 'salsa, merengue, reggaeton, bachata, latino, new york, wskq',
+        country: 'United States',
+        countrycode: 'US',
+        state: 'New York',
+        city: 'New York',
+        codec: 'AAC',
+        bitrate: 128,
+        whatsapp: '12123159790'
+    }
+];
+
 export async function getTopCountryStations(countryName, limit = 10) {
     const data = await fetchWithFallback(`/stations/search?country=${encodeURIComponent(countryName)}&hidebroken=true&order=clickcount&reverse=true&limit=${limit}`);
     let stations = data || [];
@@ -222,6 +248,13 @@ export async function getTopCountryStations(countryName, limit = 10) {
             return !targetKeywords.some(kw => nameLow.includes(kw));
         });
         stations = [...VERIFIED_PERU_STATIONS, ...stations];
+    } else if (countryName && (countryName.toLowerCase().includes('united states') || countryName.toLowerCase() === 'usa')) {
+        const targetKeywords = ['wskq', 'la mega 97.9', 'mega 97.9'];
+        stations = stations.filter(s => {
+            const nameLow = (s.name || '').toLowerCase();
+            return !targetKeywords.some(kw => nameLow.includes(kw));
+        });
+        stations = [...VERIFIED_NY_STATIONS, ...stations];
     }
     return enrichWithWhatsApp(stations.slice(0, limit));
 }
@@ -250,7 +283,7 @@ export async function getStations(countryName, cityName, limit = 100) {
         stations = stations || [];
     }
 
-    // Curated & Verified Peruvian Stations Integration
+    // Curated & Verified Stations Integration
     if (countryName.toLowerCase().includes('peru')) {
         const isLima = !cityName || cityName.toLowerCase().includes('lima');
         if (isLima) {
@@ -260,6 +293,16 @@ export async function getStations(countryName, cityName, limit = 100) {
                 return !targetKeywords.some(kw => nameLow.includes(kw));
             });
             stations = [...VERIFIED_PERU_STATIONS, ...stations];
+        }
+    } else if (countryName.toLowerCase().includes('united states') || countryName.toLowerCase() === 'usa') {
+        const isNY = !cityName || cityName.toLowerCase().includes('york');
+        if (isNY) {
+            const targetKeywords = ['wskq', 'la mega 97.9', 'mega 97.9'];
+            stations = stations.filter(s => {
+                const nameLow = (s.name || '').toLowerCase();
+                return !targetKeywords.some(kw => nameLow.includes(kw));
+            });
+            stations = [...VERIFIED_NY_STATIONS, ...stations];
         }
     }
 
