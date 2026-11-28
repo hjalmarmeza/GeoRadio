@@ -424,7 +424,14 @@ function renderDialShelf(stations) {
         const genre = (station.tags || 'Variado').split(',')[0].trim().toUpperCase();
 
         card.innerHTML = `
-            <div class="dial-freq-pill">${freqStr}</div>
+            <div class="dial-freq-pill">
+                <span class="dial-mini-eq">
+                    <span class="d-eq-bar b1"></span>
+                    <span class="d-eq-bar b2"></span>
+                    <span class="d-eq-bar b3"></span>
+                </span>
+                <span>${freqStr}</span>
+            </div>
             <div class="dial-art-wrap">
                 <img src="${logoUrl}" class="dial-logo" alt="${station.name}" onerror="this.src='https://ui-avatars.com/api/?name=FM&background=181824&color=fff'">
             </div>
@@ -610,8 +617,9 @@ function setupEventListeners() {
         }
     }
 
-    // Apple Music Visual Genre Tiles
+    // Apple Music Visual Genre Tiles & Collapsible Toggle
     setupGenreTiles();
+    setupGenreToggle();
 
     // VisionOS Spatial Header Navigation & Mobile Navigation
     document.querySelectorAll('.spatial-view-btn, .sidebar-nav-item, .mobile-nav .nav-item').forEach(item => {
@@ -784,6 +792,32 @@ function playNextStation() {
     const currentIndex = state.stations.findIndex(s => s.stationuuid === state.currentStation.stationuuid);
     const nextIndex = (currentIndex + 1) % state.stations.length;
     playStation(state.stations[nextIndex]);
+}
+
+// --- Apple Music Collapsible Genre Section ---
+function setupGenreToggle() {
+    const btnToggle = document.getElementById('btn-toggle-genres');
+    const tilesContainer = document.getElementById('apple-genre-tiles');
+    if (!btnToggle || !tilesContainer) return;
+
+    const setExpanded = (expanded) => {
+        tilesContainer.classList.toggle('collapsed', !expanded);
+        btnToggle.classList.toggle('collapsed', !expanded);
+        const textEl = btnToggle.querySelector('.toggle-text');
+        if (textEl) textEl.textContent = expanded ? 'Ocultar' : 'Mostrar (8)';
+        localStorage.setItem('georadio_genres_expanded', expanded ? 'true' : 'false');
+    };
+
+    btnToggle.addEventListener('click', () => {
+        triggerHaptic('light');
+        const isCurrentlyCollapsed = tilesContainer.classList.contains('collapsed');
+        setExpanded(isCurrentlyCollapsed);
+    });
+
+    const saved = localStorage.getItem('georadio_genres_expanded');
+    if (saved === 'false') {
+        setExpanded(false);
+    }
 }
 
 // --- Apple Music Visual Genre Tiles ---

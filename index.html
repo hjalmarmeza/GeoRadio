@@ -41,8 +41,8 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="css/style.css?v=v15-editorial">
-    <link rel="stylesheet" href="css/premium.css?v=v15-editorial">
+    <link rel="stylesheet" href="css/style.css?v=v16-perfect10">
+    <link rel="stylesheet" href="css/premium.css?v=v16-perfect10">
 
     <!-- Leaflet (Maps) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -378,6 +378,10 @@
                             <h2 class="editorial-title">Explorar por Género</h2>
                             <span class="editorial-subtitle">Música y programas según tu momento</span>
                         </div>
+                        <button class="btn-toggle-genres" id="btn-toggle-genres" title="Expandir u ocultar géneros">
+                            <span class="toggle-text">Ocultar</span>
+                            <span class="material-icons-round toggle-icon">expand_less</span>
+                        </button>
                     </div>
                     <div class="apple-genre-tiles" id="apple-genre-tiles">
                         <button class="genre-tile tile-all active" data-genre="">
@@ -609,7 +613,7 @@
     </div>
 
     <!-- Scripts -->
-    <script type="module" src="js/app.js?v=v15-editorial"></script>
+    <script type="module" src="js/app.js?v=v16-perfect10"></script>
     <script>
         // --- FORCE REFRESH SERVICE WORKER MECHANISM ---
         if ('serviceWorker' in navigator) {

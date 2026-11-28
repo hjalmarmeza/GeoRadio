@@ -785,7 +785,7 @@ body {
     color: var(--apple-blue, #38bdf8);
 }
 
-/* --- DIAL HORIZONTAL SHELF --- */
+/* --- DIAL HORIZONTAL SHELF (MAGNETIC SCROLL SNAP) --- */
 .dial-horizontal-shelf {
     display: flex;
     align-items: stretch;
@@ -793,6 +793,8 @@ body {
     overflow-x: auto;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0.5rem;
     scrollbar-width: none;
     padding: 6px 2px 14px 2px;
     margin: 0 -0.5rem;
@@ -806,6 +808,7 @@ body {
 
 .dial-station-card {
     flex: 0 0 135px;
+    scroll-snap-align: start;
     background: rgba(255, 255, 255, 0.04);
     border: 0.5px solid rgba(255, 255, 255, 0.09);
     border-radius: 20px;
@@ -838,6 +841,9 @@ body {
 }
 
 .dial-freq-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background: rgba(255, 255, 255, 0.09);
     border: 0.5px solid rgba(255, 255, 255, 0.15);
     color: #ffffff;
@@ -854,6 +860,40 @@ body {
     background: var(--apple-blue, #38bdf8);
     color: #09090b;
     border-color: transparent;
+}
+
+/* Apple Animated Micro Equalizer on Active Dial Card */
+.dial-mini-eq {
+    display: none;
+    align-items: flex-end;
+    gap: 2px;
+    height: 10px;
+    margin-right: 5px;
+}
+
+.dial-station-card.playing .dial-mini-eq {
+    display: inline-flex;
+}
+
+.d-eq-bar {
+    width: 2px;
+    border-radius: 999px;
+    background: #09090b;
+    height: 3px;
+    transition: height 0.2s ease;
+}
+
+.dial-station-card.playing .d-eq-bar {
+    animation: dialEqAnim 0.75s infinite ease-in-out alternate;
+}
+
+.dial-station-card.playing .b1 { animation-delay: 0.1s; }
+.dial-station-card.playing .b2 { animation-delay: 0.35s; }
+.dial-station-card.playing .b3 { animation-delay: 0.2s; }
+
+@keyframes dialEqAnim {
+    0% { height: 2px; }
+    100% { height: 10px; }
 }
 
 .dial-art-wrap {
@@ -898,6 +938,41 @@ body {
     width: 100%;
 }
 
+/* --- TOGGLE GENRES BUTTON (COLLAPSIBLE ACCORDION) --- */
+.btn-toggle-genres {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 0.5px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-secondary);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.22s var(--ease-spring);
+}
+
+.btn-toggle-genres:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.btn-toggle-genres:active {
+    transform: scale(0.95);
+}
+
+.btn-toggle-genres .toggle-icon {
+    font-size: 1.05rem;
+    transition: transform 0.28s var(--ease-spring);
+}
+
+.btn-toggle-genres.collapsed .toggle-icon {
+    transform: rotate(180deg);
+}
+
 /* --- APPLE MUSIC VISUAL GENRE TILES --- */
 .apple-genre-tiles {
     display: grid;
@@ -905,6 +980,17 @@ body {
     gap: 12px;
     width: 100%;
     box-sizing: border-box;
+    transition: max-height 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease, margin-top 0.28s ease;
+    max-height: 800px;
+    opacity: 1;
+    overflow: hidden;
+}
+
+.apple-genre-tiles.collapsed {
+    max-height: 0 !important;
+    opacity: 0 !important;
+    margin-top: -6px !important;
+    pointer-events: none !important;
 }
 
 @media (max-width: 768px) {

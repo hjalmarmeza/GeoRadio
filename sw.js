@@ -1,4 +1,4 @@
-const CACHE_NAME = 'georadio-v15-editorial';
+const CACHE_NAME = 'georadio-v16-perfect10';
 const ASSETS = [
     './',
     './index.html',
