@@ -1281,6 +1281,18 @@ body {
     z-index: 10000;
     pointer-events: none;
     padding: 0 1rem;
+    transform: translateY(140%);
+    opacity: 0;
+    transition: transform 0.4s var(--ease-spring), opacity 0.28s ease;
+}
+
+.dynamic-island-wrapper.active {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.btn-player-dismiss {
+    display: none;
 }
 
 .dynamic-island {
@@ -1979,40 +1991,112 @@ body {
     }
 
     .dynamic-island-wrapper {
-        bottom: 74px; /* Docked right above the mobile navbar */
-        padding: 0 0.75rem;
+        bottom: 66px; /* Sits right above the mobile navbar (62px + 4px gap) */
+        padding: 0 0.5rem;
         box-sizing: border-box;
         max-width: 100vw;
+        transform: translateY(160%);
+        opacity: 0;
+        transition: transform 0.35s var(--ease-spring), opacity 0.25s ease;
+    }
+
+    .dynamic-island-wrapper.active {
+        transform: translateY(0);
+        opacity: 1;
     }
 
     .dynamic-island {
-        height: 64px;
-        padding: 0 0.85rem;
-        border-radius: 18px;
+        height: 54px; /* Ultra-compact, slim Apple Music style capsule */
+        padding: 0 0.75rem;
+        border-radius: 16px;
+        background: rgba(18, 18, 28, 0.94);
+        backdrop-filter: blur(28px) saturate(200%);
+        -webkit-backdrop-filter: blur(28px) saturate(200%);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
         max-width: 100%;
         box-sizing: border-box;
+    }
+
+    .station-logo-placeholder {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        border-radius: 9px;
     }
 
     .now-playing {
         flex: 1;
         min-width: 0;
         width: auto;
-        max-width: calc(100% - 90px);
+        gap: 0.65rem;
+        max-width: calc(100% - 85px);
     }
 
-    .track-name {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        font-size: 0.85rem;
+    .track-info h3 {
+        font-size: 0.82rem;
+        margin: 0;
+        line-height: 1.2;
     }
 
-    .track-meta {
-        font-size: 0.65rem;
+    .track-info p {
+        font-size: 0.6rem;
+        margin: 0;
+    }
+
+    .player-controls {
+        gap: 4px;
+        flex-shrink: 0;
+    }
+
+    .btn-play-large {
+        width: 36px;
+        height: 36px;
+    }
+
+    .btn-play-large .material-icons-round {
+        font-size: 1.35rem;
+    }
+
+    #btn-prev, #btn-next {
+        display: none !important;
     }
 
     .dynamic-island-actions {
+        display: flex !important;
+        align-items: center;
+        gap: 2px;
+        margin-left: 2px;
+        flex-shrink: 0;
+    }
+
+    .dynamic-island-actions #btn-sleep,
+    .dynamic-island-actions #btn-player-whatsapp,
+    .dynamic-island-actions .volume-control,
+    .dynamic-island-actions #btn-zen-mode {
         display: none !important;
+    }
+
+    .btn-player-dismiss {
+        display: flex !important;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.06);
+        border: none;
+        color: var(--text-dim);
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .btn-player-dismiss:hover {
+        background: rgba(255, 255, 255, 0.15);
+        color: #ffffff;
+    }
+
+    .btn-player-dismiss .material-icons-round {
+        font-size: 1.15rem;
     }
 
     .mobile-nav {

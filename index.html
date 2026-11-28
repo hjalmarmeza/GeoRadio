@@ -41,8 +41,8 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="css/style.css?v=v8-visionos">
-    <link rel="stylesheet" href="css/premium.css?v=v4-visionos">
+    <link rel="stylesheet" href="css/style.css?v=v9-visionos">
+    <link rel="stylesheet" href="css/premium.css?v=v5-visionos">
 
     <!-- Leaflet (Maps) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -477,7 +477,7 @@
     </div>
 
     <!-- Floating VisionOS Dynamic Island Player Dock -->
-    <div class="dynamic-island-wrapper">
+    <div class="dynamic-island-wrapper" id="dynamic-island-wrapper">
         <footer class="player-bar dynamic-island" id="player-bar">
             <canvas id="visualizer-canvas"></canvas>
             
@@ -522,6 +522,10 @@
                 <button class="btn-icon" id="btn-zen-mode" title="Modo Zen">
                     <span class="material-icons-round">fullscreen</span>
                 </button>
+
+                <button class="btn-icon btn-player-dismiss" id="btn-player-dismiss" title="Ocultar reproductor">
+                    <span class="material-icons-round">keyboard_arrow_down</span>
+                </button>
             </div>
         </footer>
     </div>
@@ -564,7 +568,7 @@
     </div>
 
     <!-- Scripts -->
-    <script type="module" src="js/app.js?v=v8-visionos"></script>
+    <script type="module" src="js/app.js?v=v9-visionos"></script>
     <script>
         // --- FORCE REFRESH SERVICE WORKER MECHANISM ---
         if ('serviceWorker' in navigator) {

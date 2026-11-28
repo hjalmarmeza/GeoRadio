@@ -421,6 +421,16 @@ function setupEventListeners() {
     // Studio View Mode Toggle (Grid vs List Hi-Fi)
     setupViewModeToggle();
 
+    // Dismiss Player Floating Dock
+    const btnDismiss = document.getElementById('btn-player-dismiss');
+    if (btnDismiss) {
+        btnDismiss.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const island = document.getElementById('dynamic-island-wrapper');
+            if (island) island.classList.remove('active');
+        });
+    }
+
     // Fav Country Click
     if (el.btnFavCountry) {
         el.btnFavCountry.addEventListener('click', () => {
@@ -1020,6 +1030,8 @@ async function playStation(station) {
     state.currentStation = station;
 
     // Expand player bar
+    const island = document.getElementById('dynamic-island-wrapper');
+    if (island) island.classList.add('active');
     const playerBar = document.getElementById('player-bar');
     if (playerBar) playerBar.classList.add('active');
 
@@ -1084,6 +1096,8 @@ async function playStation(station) {
 // --- Player Callbacks ---
 function setupPlayerCallbacks() {
     player.onPlay = () => {
+        const island = document.getElementById('dynamic-island-wrapper');
+        if (island) island.classList.add('active');
         if (el.playerStatus) { 
             el.playerStatus.textContent = "En Directo • Hi-Fi"; 
             el.playerStatus.style.color = "#10b981"; 
