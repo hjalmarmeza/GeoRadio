@@ -1,4 +1,4 @@
-const CACHE_NAME = 'georadio-v20-world-scroll-fix';
+const CACHE_NAME = 'georadio-v21-truth-unfrozen';
 const ASSETS = [
     './',
     './index.html',

@@ -671,29 +671,11 @@ function setupEventListeners() {
         });
     });
 
-    // Apple Bottom Sheet Backdrop & Drag Gestures
+    // Apple Bottom Sheet Backdrop Click to Dismiss
     const sheetBackdrop = document.getElementById('sheet-backdrop');
     if (sheetBackdrop) {
         sheetBackdrop.addEventListener('click', () => toggleFilters(false));
     }
-
-    // Drag gestures isolated strictly to grabber bar and header row (leaves body free to scroll)
-    const sheetGrabber = document.querySelector('.sheet-grabber-bar');
-    const sheetHeader = document.querySelector('.panel-header-row');
-    const dragTargets = [sheetGrabber, sheetHeader].filter(Boolean);
-
-    dragTargets.forEach(target => {
-        let sheetTouchY = 0;
-        target.addEventListener('touchstart', (e) => {
-            sheetTouchY = e.touches[0].clientY;
-        }, { passive: true });
-        target.addEventListener('touchend', (e) => {
-            const diffY = e.changedTouches[0].clientY - sheetTouchY;
-            if (diffY > 40) {
-                toggleFilters(false);
-            }
-        }, { passive: true });
-    });
 
     // Studio View Mode Toggle (Grid vs List Hi-Fi)
     setupViewModeToggle();
