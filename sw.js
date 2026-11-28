@@ -1,4 +1,4 @@
-const CACHE_NAME = 'georadio-v25-tuner-execution-and-overflow-fix';
+const CACHE_NAME = 'georadio-v26-no-duplicate-frequency-and-accurate-city-filter';
 const ASSETS = [
     './',
     './index.html',

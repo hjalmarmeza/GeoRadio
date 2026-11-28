@@ -265,28 +265,35 @@ export async function getStations(countryName, cityName, limit = 100) {
     let endpoint = `/stations/search?country=${encodeURIComponent(countryName)}&hidebroken=true&order=clickcount&reverse=true&limit=500`;
     
     if (cityName) {
-        // We try to search by city/state specifically at the API level
-        // This is much better than local filtering on a slice of top stations
-        endpoint += `&city=${encodeURIComponent(cityName)}`;
+        // Radio-Browser stores city/provincial data in 'state' field
+        endpoint += `&state=${encodeURIComponent(cityName)}`;
     }
 
     let stations = await fetchWithFallback(endpoint);
     stations = stations || [];
 
-    // Fallback: If no stations found with exact city match in API, 
-    // it's possible they are tagged differently. Let's do a broader search 
-    // and filter locally as a secondary safety measure, but only if cityName was provided.
+    // Fallback: If no stations found with exact state match in API, 
+    // fetch country stations and filter locally by matching city/state/name/tags
     if (cityName && stations.length === 0) {
-        console.log(`No exact city matches for ${cityName}, trying broader state match...`);
-        const broaderEndpoint = `/stations/search?country=${encodeURIComponent(countryName)}&state=${encodeURIComponent(cityName)}&hidebroken=true&order=clickcount&reverse=true&limit=500`;
-        stations = await fetchWithFallback(broaderEndpoint);
-        stations = stations || [];
+        console.log(`No exact state matches for ${cityName}, filtering locally from country stations...`);
+        const countryEndpoint = `/stations/search?country=${encodeURIComponent(countryName)}&hidebroken=true&order=clickcount&reverse=true&limit=500`;
+        const countryStations = await fetchWithFallback(countryEndpoint);
+        if (countryStations && Array.isArray(countryStations)) {
+            const cityNorm = cityName.toLowerCase().trim();
+            stations = countryStations.filter(s => {
+                const sState = (s.state || '').toLowerCase();
+                const sName = (s.name || '').toLowerCase();
+                const sTags = (s.tags || '').toLowerCase();
+                return sState.includes(cityNorm) || sName.includes(cityNorm) || sTags.includes(cityNorm);
+            });
+        }
     }
 
     // Curated & Verified Stations Integration
     if (countryName.toLowerCase().includes('peru')) {
-        const isLima = !cityName || cityName.toLowerCase().includes('lima');
-        if (isLima) {
+        const isLima = Boolean(cityName && cityName.toLowerCase().includes('lima'));
+        const isAllPeru = !cityName;
+        if (isLima || isAllPeru) {
             const targetKeywords = ['radiomar', 'magica', 'mágica', 'ritmo romantica', 'ritmo romántica', 'la inolvidable', 'inolvidable'];
             stations = stations.filter(s => {
                 const nameLow = (s.name || '').toLowerCase();
@@ -295,8 +302,9 @@ export async function getStations(countryName, cityName, limit = 100) {
             stations = [...VERIFIED_PERU_STATIONS, ...stations];
         }
     } else if (countryName.toLowerCase().includes('united states') || countryName.toLowerCase() === 'usa') {
-        const isNY = !cityName || cityName.toLowerCase().includes('york');
-        if (isNY) {
+        const isNY = Boolean(cityName && cityName.toLowerCase().includes('york'));
+        const isAllUSA = !cityName;
+        if (isNY || isAllUSA) {
             const targetKeywords = ['wskq', 'la mega 97.9', 'mega 97.9'];
             stations = stations.filter(s => {
                 const nameLow = (s.name || '').toLowerCase();

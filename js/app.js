@@ -423,6 +423,16 @@ function renderDialShelf(stations) {
         const logoUrl = station.favicon || 'https://ui-avatars.com/api/?name=FM&background=181824&color=fff';
         const genre = (station.tags || 'Variado').split(',')[0].trim().toUpperCase();
 
+        // Avoid repeating frequency in name if it's already displayed in the top badge
+        let cleanDialName = station.name;
+        if (freqStr && freqStr.includes('FM')) {
+            cleanDialName = cleanDialName.replace(new RegExp(freqStr.replace('.', '\\.'), 'gi'), '')
+                                         .replace(/\s*-\s*$/, '')
+                                         .replace(/\(\s*\)/g, '')
+                                         .trim();
+        }
+        if (!cleanDialName) cleanDialName = station.name;
+
         card.innerHTML = `
             <div class="dial-freq-pill">
                 <span class="dial-mini-eq">
@@ -433,9 +443,9 @@ function renderDialShelf(stations) {
                 <span>${freqStr}</span>
             </div>
             <div class="dial-art-wrap">
-                <img src="${logoUrl}" class="dial-logo" alt="${station.name}" onerror="this.src='https://ui-avatars.com/api/?name=FM&background=181824&color=fff'">
+                <img src="${logoUrl}" class="dial-logo" alt="${cleanDialName}" onerror="this.src='https://ui-avatars.com/api/?name=FM&background=181824&color=fff'">
             </div>
-            <div class="dial-name" title="${station.name}">${station.name}</div>
+            <div class="dial-name" title="${cleanDialName}">${cleanDialName}</div>
             <div class="dial-genre">${genre}</div>
         `;
 
@@ -977,8 +987,6 @@ function updateSpotlight(station) {
     const tagsArr = station.tags ? station.tags.split(',').map(t => t.trim()).filter(Boolean) : [];
     const formattedTag = tagsArr.length > 0 ? (tagsArr[0].charAt(0).toUpperCase() + tagsArr[0].slice(1).toLowerCase()) : 'EN DIRECTO';
     if (tag) tag.textContent = formattedTag;
-    const freq = extractFrequency(station.name);
-    if (loc) loc.textContent = freq || 'FM DIGITAL';
 
     if (desc) {
         desc.textContent = `Transmisión digital en directo sin pérdidas`;
