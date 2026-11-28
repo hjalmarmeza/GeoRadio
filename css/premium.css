@@ -1,59 +1,69 @@
 /* ==========================================================================
-   GEORADIO LUXURY STUDIO / PREMIUM DESIGN SYSTEM
-   Refined Obsidian & Studio Receiver Aesthetics (Non-AI Aesthetic)
+   GEORADIO — TRUE LUXURY STUDIO REDESIGN (HI-FI AUDIO CONSOLE)
+   A bespoke, reference-grade interface inspired by Teenage Engineering,
+   Apple Music, and studio audio receivers.
    ========================================================================== */
 
 :root {
-    /* --- Luxury Obsidian Palette --- */
-    --bg-deep: #09090b;
-    --bg-canvas: #0c0c0f;
-    --bg-surface: #131318;
-    --bg-surface-elevated: #1a1a22;
-    --bg-surface-hover: #22222d;
-    --bg-panel: rgba(13, 13, 17, 0.72);
+    /* --- Obsidian Studio Foundation --- */
+    --bg-canvas: #09090b;
+    --bg-surface: #111116;
+    --bg-surface-elevated: #181820;
+    --bg-surface-hover: #20202c;
+    --bg-panel: rgba(12, 12, 16, 0.85);
 
-    /* --- Refined Typography Colors --- */
+    /* --- Luxury High-Contrast Typography --- */
     --text-main: #fafafa;
     --text-muted: #a1a1aa;
-    --text-subtle: #71717a;
+    --text-dim: #71717a;
 
-    /* --- Studio Accents --- */
+    /* --- Studio Console Signal Colors --- */
     --primary: #ffffff;
-    --primary-accent: #38bdf8;
-    --secondary: #10b981;              /* Recording Studio Live Green */
-    --accent: #f59e0b;                 /* Champagne Gold */
-    --accent-red: #f43f5e;             /* Coral Red */
+    --primary-accent: #38bdf8;         /* Cyan Ice */
+    --secondary: #10b981;              /* On-Air Studio Emerald */
+    --accent-gold: #f59e0b;            /* Champagne Gold (Favorites) */
+    --accent-coral: #f43f5e;           /* Coral Heart */
+    --accent-wa: #25d366;              /* WhatsApp Studio */
 
-    /* --- Hairline Borders & Shadows --- */
-    --glass-bg: rgba(255, 255, 255, 0.025);
-    --glass-border: rgba(255, 255, 255, 0.065);
-    --glass-border-hover: rgba(255, 255, 255, 0.16);
-    --glass-blur: 28px;
-    --glass-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.75);
-    --card-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.5);
-    --rim-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    /* --- Hairline Studio Crafting --- */
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --border-highlight: rgba(255, 255, 255, 0.12);
+    --border-active: rgba(56, 189, 248, 0.4);
+    --glass-blur: 24px;
+    --shadow-player: 0 -10px 40px rgba(0, 0, 0, 0.85);
+    --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
 
-    /* --- Fonts --- */
+    /* --- Typography & Curves --- */
     --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --radius-card: 16px;
+    --radius-dock: 14px;
+    --radius-pill: 999px;
 
-    /* --- Transitions --- */
+    /* --- Micro-physics --- */
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* ==========================================================================
-   GLOBAL & ATMOSPHERIC BACKDROP
+   RESET & FOUNDATION
    ========================================================================== */
-body {
-    background-color: var(--bg-deep) !important;
-    color: var(--text-main) !important;
-    font-family: var(--font-body) !important;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+*, *::before, *::after {
+    box-sizing: border-box;
 }
 
-/* Replace garish purple/cyan blobs with a velvety atmospheric vignette */
+body {
+    background-color: var(--bg-canvas) !important;
+    color: var(--text-main) !important;
+    font-family: var(--font-body) !important;
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Deep Architectural Vignette (Replaces cheap AI neon glow) */
 .app-background {
     position: fixed;
     top: 0;
@@ -61,8 +71,8 @@ body {
     width: 100%;
     height: 100%;
     background: 
-        radial-gradient(ellipse 70% 40% at 50% -10%, rgba(56, 189, 248, 0.04) 0%, transparent 60%),
-        radial-gradient(circle at 100% 100%, rgba(16, 185, 129, 0.025) 0%, transparent 50%),
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(56, 189, 248, 0.06) 0%, transparent 60%),
+        radial-gradient(circle at 100% 100%, rgba(16, 185, 129, 0.03) 0%, transparent 50%),
         #09090b !important;
     z-index: -2 !important;
 }
@@ -73,80 +83,72 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.015) 0%, transparent 60%) !important;
-    opacity: 0.5 !important;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.015) 0%, transparent 70%) !important;
     pointer-events: none;
     z-index: -1 !important;
-}
-
-/* Scrollbars */
-::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-}
-::-webkit-scrollbar-track {
-    background: transparent;
-}
-::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-}
-::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.25);
+    opacity: 0.4 !important;
 }
 
 /* ==========================================================================
-   HEADER - SLEEK STUDIO STATUS BAR
+   MASTER HEADER (TOP CONSOLE)
    ========================================================================== */
 .main-header {
-    height: 64px !important;
-    padding: 0 2rem !important;
-    background: rgba(9, 9, 11, 0.8) !important;
-    backdrop-filter: blur(24px) saturate(180%) !important;
-    border-bottom: 1px solid var(--glass-border) !important;
+    height: 60px !important;
+    padding: 0 1.75rem !important;
+    background: rgba(9, 9, 11, 0.9) !important;
+    backdrop-filter: blur(20px) !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    z-index: 100 !important;
 }
 
 .logo {
+    display: flex !important;
+    align-items: center !important;
     gap: 0.65rem !important;
-    letter-spacing: -0.01em !important;
 }
 
 .logo-icon {
-    font-size: 1.35rem !important;
+    font-size: 1.25rem !important;
     color: #ffffff !important;
-    text-shadow: none !important;
     background: rgba(255, 255, 255, 0.08) !important;
     width: 32px !important;
     height: 32px !important;
+    border-radius: 9px !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    border-radius: 8px !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    text-shadow: none !important;
 }
 
 .logo h1 {
-    font-size: 1.15rem !important;
+    font-size: 1.05rem !important;
     font-weight: 800 !important;
     letter-spacing: 0.06em !important;
     color: #ffffff !important;
+    margin: 0 !important;
 }
 
-.highlight {
+.logo h1 .highlight {
     color: var(--primary-accent) !important;
 }
 
-/* Recording Studio ON-AIR Badge */
+/* On-Air Studio Signal */
 .status-indicator {
     background: rgba(16, 185, 129, 0.08) !important;
     border: 1px solid rgba(16, 185, 129, 0.25) !important;
     color: #10b981 !important;
-    padding: 4px 11px !important;
-    border-radius: 999px !important;
-    font-size: 0.68rem !important;
+    padding: 4px 10px !important;
+    border-radius: var(--radius-pill) !important;
+    font-size: 0.65rem !important;
     font-weight: 700 !important;
     letter-spacing: 0.1em !important;
-    box-shadow: 0 0 12px rgba(16, 185, 129, 0.12) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
 }
 
 .pulse {
@@ -155,283 +157,669 @@ body {
     background-color: #10b981 !important;
     border-radius: 50% !important;
     box-shadow: 0 0 8px #10b981 !important;
-    animation: studioPulse 2.2s infinite ease-in-out !important;
+    animation: studioPulse 2s infinite ease-in-out !important;
 }
 
 @keyframes studioPulse {
     0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(1.15); }
+    50% { opacity: 0.35; transform: scale(1.2); }
 }
 
 .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.6rem !important;
 }
 
 .header-actions .btn-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--glass-border);
-    color: var(--text-muted);
-    transition: all 0.2s var(--ease);
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid var(--border-subtle) !important;
+    color: var(--text-muted) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: all 0.2s var(--ease) !important;
 }
 
 .header-actions .btn-icon:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    border-color: var(--border-highlight) !important;
 }
 
 /* ==========================================================================
-   SIDEBAR - CONSOLE TUNER
+   APP CONTENT WRAPPER & SIDEBAR
    ========================================================================== */
 .content-wrapper {
-    height: calc(100vh - 64px) !important;
-    height: calc(100dvh - 64px) !important;
+    display: flex !important;
+    height: calc(100vh - 60px - 88px) !important; /* Top header (60px) + Bottom Player (88px) */
+    height: calc(100dvh - 60px - 88px) !important;
+    overflow: hidden !important;
 }
 
+/* Sidebar Tuner Console */
 .filters-panel {
-    width: 300px !important;
-    padding: 1.75rem 1.5rem !important;
+    width: 280px !important;
+    min-width: 280px !important;
+    padding: 1.5rem !important;
     background: var(--bg-panel) !important;
-    backdrop-filter: blur(28px) !important;
-    border-right: 1px solid var(--glass-border) !important;
-    gap: 1.5rem !important;
+    backdrop-filter: blur(var(--glass-blur)) !important;
+    border-right: 1px solid var(--border-subtle) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1.15rem !important;
+    overflow-y: auto !important;
 }
 
 .filters-panel h2 {
-    font-size: 0.7rem !important;
+    font-size: 0.68rem !important;
     font-weight: 700 !important;
-    letter-spacing: 0.14em !important;
-    color: var(--text-subtle) !important;
+    letter-spacing: 0.12em !important;
+    color: var(--text-dim) !important;
     text-transform: uppercase !important;
-    margin-bottom: 0.5rem !important;
+    margin: 0 !important;
+}
+
+/* Studio Sidebar Navigation */
+.sidebar-nav {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+}
+
+.sidebar-nav-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+    border-radius: 10px !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    color: var(--text-muted) !important;
+    background: transparent !important;
+    border: none !important;
+    cursor: pointer !important;
+    transition: all 0.18s var(--ease) !important;
+    text-align: left !important;
+}
+
+.sidebar-nav-item:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #ffffff !important;
+}
+
+.sidebar-nav-item.active {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+.sidebar-nav-item .material-icons-round {
+    font-size: 1.25rem !important;
+    color: var(--text-dim) !important;
+    transition: color 0.18s !important;
+}
+
+.sidebar-nav-item:hover .material-icons-round,
+.sidebar-nav-item.active .material-icons-round {
+    color: var(--primary-accent) !important;
+}
+
+.sidebar-nav-item[data-view="favorites"].active .material-icons-round {
+    color: var(--accent-gold) !important;
+}
+
+.sidebar-nav-item[data-view="trends"].active .material-icons-round {
+    color: #ff5722 !important;
+}
+
+.control-group {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.4rem !important;
 }
 
 .control-group label {
-    font-size: 0.68rem !important;
-    font-weight: 600 !important;
+    font-size: 0.65rem !important;
+    font-weight: 700 !important;
     letter-spacing: 0.08em !important;
     color: var(--text-muted) !important;
     text-transform: uppercase !important;
 }
 
 .label-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
 }
 
 .btn-fav-toggle {
-    background: none;
-    border: none;
-    color: var(--text-subtle);
-    cursor: pointer;
-    padding: 2px;
-    display: flex;
-    align-items: center;
-    transition: color 0.2s;
+    background: none !important;
+    border: none !important;
+    color: var(--text-dim) !important;
+    cursor: pointer !important;
+    padding: 2px !important;
+    display: flex !important;
+    align-items: center !important;
+    transition: color 0.2s !important;
 }
 
 .btn-fav-toggle:hover {
-    color: var(--accent);
+    color: var(--accent-gold) !important;
 }
 
 .btn-fav-toggle.active {
-    color: var(--accent) !important;
+    color: var(--accent-gold) !important;
 }
 
-/* Refined Select Dropdown */
+/* Glass Select Control */
+.custom-select-wrapper {
+    position: relative !important;
+}
+
 .glass-input {
-    background: rgba(255, 255, 255, 0.03) !important;
-    border: 1px solid var(--glass-border) !important;
-    border-radius: 12px !important;
+    width: 100% !important;
+    padding: 10px 14px !important;
+    background: rgba(255, 255, 255, 0.035) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 11px !important;
     color: var(--text-main) !important;
-    font-size: 0.9rem !important;
-    padding: 11px 14px !important;
+    font-size: 0.88rem !important;
+    font-weight: 500 !important;
+    appearance: none !important;
+    cursor: pointer !important;
     transition: all 0.2s var(--ease) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
 }
 
 .glass-input:hover {
-    background: rgba(255, 255, 255, 0.05) !important;
-    border-color: rgba(255, 255, 255, 0.18) !important;
-    box-shadow: none !important;
+    border-color: var(--border-highlight) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
 }
 
 .glass-input:focus {
-    background: rgba(255, 255, 255, 0.06) !important;
-    border-color: var(--primary-accent) !important;
-    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15) !important;
     outline: none !important;
+    border-color: var(--primary-accent) !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12) !important;
 }
 
 .chevron {
-    color: var(--text-subtle) !important;
-    right: 14px !important;
+    position: absolute !important;
+    right: 12px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    color: var(--text-dim) !important;
+    pointer-events: none !important;
+    font-size: 1.1rem !important;
 }
 
-.decor-line {
-    height: 1px !important;
-    background: var(--glass-border) !important;
-    margin: 0.5rem 0 !important;
-}
-
-/* Stats Mini Box */
+/* Live Frequency Counter & Telemetry */
 .stats-mini {
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid var(--glass-border);
-    border-radius: 14px;
-    padding: 1rem;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 14px !important;
+    padding: 1rem !important;
+    text-align: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
 }
 
 .stat-val {
-    font-size: 2rem !important;
+    font-size: 1.85rem !important;
     font-weight: 800 !important;
-    letter-spacing: -0.02em !important;
     color: #ffffff !important;
-    text-shadow: none !important;
+    display: block !important;
+    letter-spacing: -0.02em !important;
 }
 
 .stat-label {
-    font-size: 0.65rem !important;
+    font-size: 0.62rem !important;
     font-weight: 700 !important;
     letter-spacing: 0.1em !important;
-    color: var(--text-subtle) !important;
+    color: var(--text-dim) !important;
+    text-transform: uppercase !important;
+}
+
+.stat-telemetry {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    font-size: 0.62rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+}
+
+.signal-tag {
+    background: rgba(16, 185, 129, 0.1) !important;
+    border: 1px solid rgba(16, 185, 129, 0.25) !important;
+    color: #10b981 !important;
+    padding: 3px 8px !important;
+    border-radius: 999px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+}
+
+.codec-tag {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid var(--border-subtle) !important;
+    color: var(--text-dim) !important;
+    padding: 3px 8px !important;
+    border-radius: 999px !important;
+}
+
+.dot-live {
+    width: 6px !important;
+    height: 6px !important;
+    border-radius: 50% !important;
+    background: #10b981 !important;
+    box-shadow: 0 0 6px #10b981 !important;
+    animation: studioPulse 2s infinite ease-in-out !important;
 }
 
 /* Favorites Button */
 #btn-favorites {
-    background: rgba(255, 255, 255, 0.03) !important;
-    border: 1px solid var(--glass-border) !important;
-    border-radius: 12px !important;
+    width: 100% !important;
+    background: rgba(255, 255, 255, 0.035) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 11px !important;
     color: var(--text-main) !important;
-    font-size: 0.8rem !important;
-    font-weight: 600 !important;
+    padding: 11px 14px !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
     letter-spacing: 0.06em !important;
-    padding: 12px 14px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    cursor: pointer !important;
     transition: all 0.2s var(--ease) !important;
 }
 
 #btn-favorites:hover {
     background: rgba(255, 255, 255, 0.08) !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
-    color: #ffffff !important;
+    border-color: var(--border-highlight) !important;
 }
 
 #btn-favorites .material-icons-round {
-    color: var(--accent) !important;
+    color: var(--accent-gold) !important;
     font-size: 1.15rem !important;
 }
 
 /* ==========================================================================
-   STATIONS GRID & CARDS (EDITORIAL SQUIRCLES)
+   MAIN VIEWPORT & EDITORIAL STATION CARDS
    ========================================================================== */
 .stations-grid-container {
-    padding: 2rem 2.5rem 130px 2.5rem !important; /* Bottom padding ensures cards clear floating dock */
+    flex: 1 !important;
+    padding: 1.75rem 2.25rem 2.25rem 2.25rem !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
 }
 
 .grid-header {
-    margin-bottom: 1.75rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 1.5rem !important;
+    gap: 1rem !important;
 }
 
 .grid-header h2 {
     font-size: 1.65rem !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.02em !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
     color: #ffffff !important;
+    margin: 0 !important;
+}
+
+.grid-subtitle {
+    margin: 4px 0 0 0 !important;
+    font-size: 0.8rem !important;
+    color: var(--text-dim) !important;
+    font-weight: 500 !important;
 }
 
 .search-wrap {
     width: 320px !important;
+    position: relative !important;
 }
 
 .search-wrap .glass-input {
     padding-left: 38px !important;
     border-radius: 12px !important;
-    font-size: 0.88rem !important;
+    font-size: 0.85rem !important;
 }
 
 .search-wrap .material-icons-round {
-    color: var(--text-subtle) !important;
-    font-size: 1.25rem !important;
+    position: absolute !important;
     left: 12px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    color: var(--text-dim) !important;
+    font-size: 1.15rem !important;
 }
 
+/* ==========================================================================
+   HERO SPOTLIGHT BANNER (EDITORIAL SELECTION)
+   ========================================================================== */
+.station-spotlight {
+    position: relative !important;
+    border-radius: 20px !important;
+    overflow: hidden !important;
+    margin-bottom: 1.75rem !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%) !important;
+    border: 1px solid var(--border-highlight) !important;
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+.spotlight-blur-bg {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    background-size: cover !important;
+    background-position: center !important;
+    filter: blur(50px) saturate(200%) !important;
+    opacity: 0.25 !important;
+    transform: scale(1.3) !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+    transition: background-image 0.5s ease !important;
+}
+
+.spotlight-card {
+    position: relative !important;
+    z-index: 2 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 1.75rem !important;
+    padding: 1.75rem 2rem !important;
+    backdrop-filter: blur(16px) !important;
+}
+
+.spotlight-cover {
+    position: relative !important;
+    width: 130px !important;
+    height: 130px !important;
+    min-width: 130px !important;
+    border-radius: 20px !important;
+    overflow: hidden !important;
+    background: #181824 !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.spotlight-logo {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+}
+
+.spotlight-live-pill {
+    position: absolute !important;
+    bottom: 8px !important;
+    left: 8px !important;
+    right: 8px !important;
+    background: rgba(10, 10, 14, 0.85) !important;
+    backdrop-filter: blur(8px) !important;
+    border-radius: 8px !important;
+    padding: 4px 6px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    font-size: 0.62rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.08em !important;
+    color: #10b981 !important;
+    border: 1px solid rgba(16, 185, 129, 0.25) !important;
+}
+
+.spotlight-details {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.45rem !important;
+    flex: 1 !important;
+}
+
+.spotlight-meta {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.75rem !important;
+}
+
+.spotlight-badge {
+    font-size: 0.65rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.08em !important;
+    color: var(--primary-accent) !important;
+    background: rgba(56, 189, 248, 0.12) !important;
+    border: 1px solid rgba(56, 189, 248, 0.25) !important;
+    padding: 3px 9px !important;
+    border-radius: 999px !important;
+    text-transform: uppercase !important;
+}
+
+.spotlight-location {
+    font-size: 0.68rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    color: var(--text-dim) !important;
+    text-transform: uppercase !important;
+}
+
+.spotlight-heading {
+    margin: 0 !important;
+    font-size: 1.75rem !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.025em !important;
+    color: #ffffff !important;
+    line-height: 1.15 !important;
+}
+
+.spotlight-tagline {
+    margin: 0 !important;
+    font-size: 0.85rem !important;
+    color: var(--text-muted) !important;
+    line-height: 1.45 !important;
+    max-width: 620px !important;
+}
+
+.spotlight-btn-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.85rem !important;
+    margin-top: 0.5rem !important;
+}
+
+.btn-spotlight-play {
+    background: #ffffff !important;
+    color: #09090b !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 10px 22px !important;
+    font-size: 0.8rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.05em !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    cursor: pointer !important;
+    box-shadow: 0 4px 18px rgba(255, 255, 255, 0.25) !important;
+    transition: all 0.2s var(--ease) !important;
+}
+
+.btn-spotlight-play:hover {
+    background: #f4f4f5 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 24px rgba(255, 255, 255, 0.35) !important;
+}
+
+.btn-spotlight-fav {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid var(--border-subtle) !important;
+    color: var(--text-muted) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: all 0.2s var(--ease) !important;
+}
+
+.btn-spotlight-fav:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important;
+    border-color: var(--border-highlight) !important;
+}
+
+.btn-spotlight-fav.active {
+    color: var(--accent-coral) !important;
+    background: rgba(244, 63, 94, 0.15) !important;
+    border-color: rgba(244, 63, 94, 0.35) !important;
+}
+
+/* ==========================================================================
+   GENRE FILTER CHIPS BAR
+   ========================================================================== */
+.genre-chips-bar {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    padding-bottom: 1.25rem !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+}
+
+.genre-chips-bar::-webkit-scrollbar {
+    display: none !important;
+}
+
+.genre-chip {
+    background: rgba(255, 255, 255, 0.035) !important;
+    border: 1px solid var(--border-subtle) !important;
+    color: var(--text-muted) !important;
+    border-radius: 999px !important;
+    padding: 8px 16px !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    transition: all 0.18s var(--ease) !important;
+}
+
+.genre-chip:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    border-color: var(--border-highlight) !important;
+}
+
+.genre-chip.active {
+    background: #ffffff !important;
+    color: #09090b !important;
+    font-weight: 800 !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(255, 255, 255, 0.2) !important;
+}
+
+/* ==========================================================================
+   THE EDITORIAL STATIONS GRID
+   ========================================================================== */
 .stations-grid {
+    display: grid !important;
     grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)) !important;
     gap: 1.25rem !important;
 }
 
-/* The Luxury Station Card */
+/* Card Design (Apple Music / Tidal Album Squircle) */
 .station-card {
-    background: rgba(255, 255, 255, 0.025) !important;
-    border: 1px solid var(--glass-border) !important;
-    border-radius: 18px !important;
-    padding: 1.25rem 1rem 1.1rem 1rem !important;
-    transition: transform 0.25s var(--ease), background 0.25s, box-shadow 0.25s, border-color 0.25s !important;
-    box-shadow: var(--card-shadow) !important;
-    backdrop-filter: blur(16px) !important;
+    background: rgba(255, 255, 255, 0.028) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--radius-card) !important;
+    padding: 1.15rem 1rem 1.05rem 1rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    position: relative !important;
+    overflow: hidden !important;
+    backdrop-filter: blur(14px) !important;
+    box-shadow: var(--shadow-card) !important;
+    transition: transform 0.22s var(--ease), background 0.22s, border-color 0.22s, box-shadow 0.22s !important;
 }
 
-/* Remove neon laser bar */
 .station-card::before {
     display: none !important;
 }
 
 .station-card:hover {
-    background: rgba(255, 255, 255, 0.055) !important;
-    border-color: var(--glass-border-hover) !important;
-    transform: translateY(-4px) !important;
-    box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.75), var(--rim-highlight) !important;
+    transform: translateY(-5px) !important;
+    background: rgba(255, 255, 255, 0.075) !important;
+    border-color: var(--border-highlight) !important;
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
 }
 
-/* Card Actions (Heart & WhatsApp) */
+.station-card.playing {
+    border-color: rgba(16, 185, 129, 0.45) !important;
+    background: rgba(16, 185, 129, 0.06) !important;
+    box-shadow: 0 16px 36px -8px rgba(16, 185, 129, 0.25) !important;
+}
+
+/* Floating Actions in Card */
 .card-actions {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    left: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 10;
+    position: absolute !important;
+    top: 10px !important;
+    right: 10px !important;
+    left: 10px !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    z-index: 10 !important;
 }
 
 .btn-whatsapp {
     background: rgba(37, 211, 102, 0.12) !important;
-    border: 1px solid rgba(37, 211, 102, 0.25) !important;
-    color: #25d366 !important;
-    width: 28px !important;
-    height: 28px !important;
-    border-radius: 8px !important;
+    border: 1px solid rgba(37, 211, 102, 0.28) !important;
+    color: var(--accent-wa) !important;
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 7px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     cursor: pointer !important;
-    backdrop-filter: blur(8px) !important;
-    transition: all 0.2s var(--ease) !important;
+    backdrop-filter: blur(6px) !important;
+    transition: transform 0.18s !important;
 }
 
 .btn-whatsapp:hover {
-    background: #25d366 !important;
+    background: var(--accent-wa) !important;
     color: #000000 !important;
-    transform: scale(1.08) !important;
+    transform: scale(1.1) !important;
 }
 
 .btn-whatsapp .material-icons-round {
-    font-size: 1rem !important;
+    font-size: 0.95rem !important;
 }
 
 .btn-fav {
-    margin-left: auto;
-    background: rgba(0, 0, 0, 0.35) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    color: var(--text-subtle) !important;
+    margin-left: auto !important;
+    background: rgba(0, 0, 0, 0.5) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: var(--text-dim) !important;
     width: 28px !important;
     height: 28px !important;
     border-radius: 8px !important;
@@ -439,51 +827,83 @@ body {
     align-items: center !important;
     justify-content: center !important;
     cursor: pointer !important;
-    backdrop-filter: blur(8px) !important;
-    transition: all 0.2s var(--ease) !important;
+    backdrop-filter: blur(6px) !important;
+    transition: all 0.18s !important;
 }
 
 .btn-fav:hover {
     color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
-    transform: scale(1.08) !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    transform: scale(1.1) !important;
 }
 
 .btn-fav.active {
-    color: var(--accent-red) !important;
-    background: rgba(244, 63, 94, 0.12) !important;
-    border-color: rgba(244, 63, 94, 0.3) !important;
+    color: var(--accent-coral) !important;
+    background: rgba(244, 63, 94, 0.18) !important;
+    border-color: rgba(244, 63, 94, 0.4) !important;
 }
 
 .btn-fav .material-icons-round {
     font-size: 1rem !important;
 }
 
-/* Station Artwork (Squircle Shape) */
-.station-logo {
-    width: 82px !important;
-    height: 82px !important;
+/* Card Cover Wrapper with Play Overlay */
+.card-cover-wrap {
+    position: relative !important;
+    width: 86px !important;
+    height: 86px !important;
     border-radius: 18px !important;
-    margin-bottom: 0.85rem !important;
-    object-fit: cover !important;
-    background: #141419 !important;
+    overflow: hidden !important;
+    margin-bottom: 0.8rem !important;
+    background: #15151e !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45) !important;
-    transition: transform 0.25s var(--ease), border-color 0.25s !important;
+}
+
+.station-logo {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 18px !important;
+    object-fit: cover !important;
+    transition: transform 0.25s var(--ease) !important;
 }
 
 .station-card:hover .station-logo {
-    transform: scale(1.04) !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
+    transform: scale(1.08) !important;
+}
+
+.card-play-overlay {
+    position: absolute !important;
+    inset: 0 !important;
+    background: rgba(0, 0, 0, 0.45) !important;
+    backdrop-filter: blur(2px) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    opacity: 0 !important;
+    transform: scale(0.85) !important;
+    transition: opacity 0.2s var(--ease), transform 0.2s var(--ease) !important;
+    pointer-events: none !important;
+}
+
+.station-card:hover .card-play-overlay {
+    opacity: 1 !important;
+    transform: scale(1) !important;
+}
+
+.card-play-overlay .material-icons-round {
+    font-size: 2.2rem !important;
+    color: #ffffff !important;
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.6)) !important;
 }
 
 .station-name {
-    font-size: 0.92rem !important;
-    font-weight: 600 !important;
-    color: #fafafa !important;
-    margin-bottom: 0.3rem !important;
+    font-size: 0.88rem !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    margin-bottom: 0.28rem !important;
     letter-spacing: -0.01em !important;
-    line-height: 1.3 !important;
+    line-height: 1.25 !important;
     width: 100% !important;
     white-space: nowrap !important;
     overflow: hidden !important;
@@ -491,8 +911,8 @@ body {
 }
 
 .station-tags {
-    font-size: 0.68rem !important;
-    color: var(--text-subtle) !important;
+    font-size: 0.65rem !important;
+    color: var(--text-dim) !important;
     font-weight: 600 !important;
     letter-spacing: 0.06em !important;
     text-transform: uppercase !important;
@@ -503,83 +923,119 @@ body {
 }
 
 /* ==========================================================================
-   THE SIGNATURE FLOATING AUDIO DOCK (PLAYER)
+   ANCHORED MASTER PLAYER DOCK (ALWAYS VISIBLE & STABLE)
    ========================================================================== */
 .player-bar {
     position: fixed !important;
-    bottom: 20px !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    width: calc(100% - 3rem) !important;
-    max-width: 1200px !important;
-    height: 84px !important;
-    padding: 0 1.5rem !important;
-    border-radius: 22px !important;
-    background: rgba(14, 14, 18, 0.82) !important;
-    backdrop-filter: blur(32px) saturate(180%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
-    z-index: 500 !important;
-    transition: all 0.3s var(--ease) !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: 88px !important;
+    padding: 0 2rem !important;
+    background: rgba(14, 14, 18, 0.96) !important;
+    backdrop-filter: blur(28px) saturate(180%) !important;
+    border-top: 1px solid var(--border-subtle) !important;
+    box-shadow: var(--shadow-player) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    z-index: 10000 !important; /* Always on top of everything except modals */
+    transform: none !important;
+    border-radius: 0 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
 }
 
 #visualizer-canvas {
-    opacity: 0.35 !important;
-    border-radius: 22px !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    pointer-events: none !important;
+    opacity: 0.25 !important;
+    z-index: 1 !important;
 }
 
-/* Now Playing Section */
+/* Left: Now Playing */
 .now-playing {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.95rem !important;
     width: 320px !important;
-    gap: 1rem !important;
+    z-index: 10 !important;
 }
 
 .station-logo-placeholder {
-    width: 52px !important;
-    height: 52px !important;
+    width: 50px !important;
+    height: 50px !important;
     border-radius: 12px !important;
-    background: #181820 !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: #181822 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #ffffff !important;
     overflow: hidden !important;
 }
 
 .track-info h3 {
-    font-size: 0.95rem !important;
-    font-weight: 600 !important;
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
     color: #ffffff !important;
+    margin: 0 0 3px 0 !important;
     letter-spacing: -0.01em !important;
-    margin-bottom: 0.2rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
 }
 
 .track-info p {
-    font-size: 0.72rem !important;
-    color: #10b981 !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.06em !important;
+    font-size: 0.7rem !important;
+    color: var(--secondary) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
     text-transform: uppercase !important;
+    margin: 0 !important;
 }
 
-/* Centered Controls */
+/* Center: Master Transport Controls */
 .player-controls {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     gap: 1.25rem !important;
+    z-index: 10 !important;
 }
 
 .player-controls .btn-icon {
     width: 38px !important;
     height: 38px !important;
     border-radius: 50% !important;
+    background: transparent !important;
+    border: none !important;
     color: var(--text-muted) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
     transition: all 0.2s var(--ease) !important;
 }
 
-.player-controls .btn-icon:hover {
+.player-controls .btn-icon:hover:not(:disabled) {
     color: #ffffff !important;
     background: rgba(255, 255, 255, 0.08) !important;
     transform: none !important;
 }
 
-/* Pure Minimalist White Play/Pause Button */
+.player-controls .btn-icon:disabled {
+    opacity: 0.25 !important;
+    cursor: not-allowed !important;
+}
+
+/* Master Play/Pause Round White Button (Apple Music Style) */
 .btn-play-large {
     width: 48px !important;
     height: 48px !important;
@@ -587,14 +1043,18 @@ body {
     background: #ffffff !important;
     color: #09090b !important;
     border: none !important;
-    box-shadow: 0 4px 18px rgba(255, 255, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    box-shadow: 0 4px 18px rgba(255, 255, 255, 0.2), 0 2px 6px rgba(0, 0, 0, 0.3) !important;
     transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s, box-shadow 0.2s !important;
 }
 
 .btn-play-large:hover:not(:disabled) {
     transform: scale(1.08) !important;
     background: #f4f4f5 !important;
-    box-shadow: 0 6px 24px rgba(255, 255, 255, 0.35) !important;
+    box-shadow: 0 6px 24px rgba(255, 255, 255, 0.32) !important;
 }
 
 .btn-play-large:active:not(:disabled) {
@@ -609,128 +1069,183 @@ body {
 .btn-play-large:disabled {
     background: rgba(255, 255, 255, 0.08) !important;
     box-shadow: none !important;
+    cursor: not-allowed !important;
 }
 
 .btn-play-large:disabled .material-icons-round {
     color: rgba(255, 255, 255, 0.2) !important;
 }
 
-/* Volume Slider */
+/* Right: Volume & Format */
 .volume-control {
-    width: 170px !important;
+    display: flex !important;
+    align-items: center !important;
     gap: 0.75rem !important;
+    width: 170px !important;
+    z-index: 10 !important;
+    color: var(--text-dim) !important;
 }
 
 .volume-control .material-icons-round {
     font-size: 1.15rem !important;
-    color: var(--text-subtle) !important;
 }
 
 #volume-slider {
+    width: 100% !important;
     height: 4px !important;
-    background: rgba(255, 255, 255, 0.1) !important;
-    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-radius: var(--radius-pill) !important;
+    -webkit-appearance: none !important;
+    cursor: pointer !important;
 }
 
 #volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none !important;
     width: 12px !important;
     height: 12px !important;
+    border-radius: 50% !important;
     background: #ffffff !important;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important;
-    border: none !important;
     transition: transform 0.15s !important;
 }
 
 #volume-slider::-webkit-slider-thumb:hover {
-    transform: scale(1.25) !important;
+    transform: scale(1.3) !important;
 }
 
 /* ==========================================================================
-   AUTH SCREENS & MODALS (LUXURY FROSTED CARDS)
+   AUTHENTICATION & MODALS
    ========================================================================== */
 .auth-overlay {
-    background: rgba(9, 9, 11, 0.88) !important;
+    background: rgba(9, 9, 11, 0.92) !important;
     backdrop-filter: blur(28px) !important;
+    z-index: 999999 !important;
 }
 
 .auth-card {
-    background: rgba(18, 18, 24, 0.9) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: rgba(18, 18, 24, 0.94) !important;
+    border: 1px solid var(--border-highlight) !important;
     border-radius: 24px !important;
-    box-shadow: 0 32px 64px -16px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
     padding: 2.5rem !important;
+    box-shadow: 0 32px 64px -16px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
 }
 
 .btn-primary {
     background: #ffffff !important;
     color: #09090b !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
     border-radius: 12px !important;
     border: none !important;
+    padding: 12px !important;
     box-shadow: 0 4px 16px rgba(255, 255, 255, 0.2) !important;
     transition: all 0.2s var(--ease) !important;
     letter-spacing: 0.04em !important;
+    cursor: pointer !important;
 }
 
 .btn-primary:hover {
     background: #f4f4f5 !important;
     transform: translateY(-1px) !important;
-    box-shadow: 0 6px 20px rgba(255, 255, 255, 0.28) !important;
-}
-
-/* Sleep Modal */
-.modal-content.glass-effect {
-    background: rgba(18, 18, 24, 0.92) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 22px !important;
-    box-shadow: 0 32px 64px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-}
-
-.btn-sleep-opt {
-    background: rgba(255, 255, 255, 0.04) !important;
-    border: 1px solid var(--glass-border) !important;
-    border-radius: 12px !important;
-    color: #ffffff !important;
-    font-weight: 600 !important;
-    transition: all 0.2s !important;
-}
-
-.btn-sleep-opt:hover {
-    background: rgba(255, 255, 255, 0.12) !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 6px 22px rgba(255, 255, 255, 0.3) !important;
 }
 
 /* ==========================================================================
-   MOBILE RESPONSIVENESS
+   MOBILE DOCK RESPONSIVENESS
    ========================================================================== */
 @media (max-width: 768px) {
+    .content-wrapper {
+        height: calc(100vh - 60px - 72px - 64px) !important; /* Top (60px) + Player (72px) + MobileNav (64px) */
+        height: calc(100dvh - 60px - 72px - 64px) !important;
+    }
+
+    .filters-panel {
+        position: fixed !important;
+        top: 60px !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: calc(72px + 64px) !important;
+        width: 100% !important;
+        min-width: 100% !important;
+        z-index: 9999 !important;
+    }
+
     .player-bar {
-        bottom: 74px !important;
-        left: 12px !important;
-        right: 12px !important;
-        width: auto !important;
-        transform: none !important;
-        height: 70px !important;
+        bottom: 64px !important; /* Docked right above the mobile navbar */
+        height: 72px !important;
         padding: 0 1rem !important;
-        border-radius: 18px !important;
     }
 
     .mobile-nav {
-        background: rgba(12, 12, 16, 0.92) !important;
-        backdrop-filter: blur(28px) !important;
-        border-top: 1px solid var(--glass-border) !important;
         height: 64px !important;
-    }
-
-    .mobile-nav .nav-item {
-        color: var(--text-subtle) !important;
-    }
-
-    .mobile-nav .nav-item.active {
-        color: #ffffff !important;
+        background: rgba(12, 12, 16, 0.98) !important;
+        backdrop-filter: blur(28px) !important;
+        border-top: 1px solid var(--border-subtle) !important;
+        z-index: 10001 !important;
     }
 
     .stations-grid-container {
-        padding: 1.25rem 1rem 150px 1rem !important;
+        padding: 1.25rem 1rem !important;
+    }
+
+    .grid-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0.75rem !important;
+    }
+
+    .search-wrap {
+        width: 100% !important;
+    }
+
+    .spotlight-card {
+        flex-direction: column !important;
+        text-align: center !important;
+        padding: 1.25rem 1rem !important;
+        gap: 1rem !important;
+    }
+
+    .spotlight-cover {
+        width: 100px !important;
+        height: 100px !important;
+        min-width: 100px !important;
+    }
+
+    .spotlight-meta {
+        justify-content: center !important;
+    }
+
+    .spotlight-btn-row {
+        justify-content: center !important;
+    }
+
+    .now-playing {
+        width: 170px !important;
+    }
+
+    .now-playing .station-logo-placeholder {
+        width: 42px !important;
+        height: 42px !important;
+        min-width: 42px !important;
+    }
+
+    .track-info h3 {
+        font-size: 0.82rem !important;
+    }
+
+    .track-info p {
+        font-size: 0.65rem !important;
+    }
+
+    .volume-control {
+        display: none !important;
+    }
+
+    .btn-play-large {
+        width: 42px !important;
+        height: 42px !important;
+    }
+
+    .btn-play-large .material-icons-round {
+        font-size: 1.5rem !important;
     }
 }

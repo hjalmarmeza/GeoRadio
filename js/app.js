@@ -208,6 +208,8 @@ const el = {
     playerStatus: document.getElementById('player-status'),
     playerLogo: document.getElementById('player-logo'),
     btnPlay: document.getElementById('btn-play-toggle'),
+    btnPrev: document.getElementById('btn-prev'),
+    btnNext: document.getElementById('btn-next'),
     btnSleep: document.getElementById('btn-sleep'),
     btnPlayerWhatsapp: document.getElementById('btn-player-whatsapp'),
     playIcon: document.getElementById('play-icon'),
@@ -251,9 +253,39 @@ async function init() {
     populateSelect(el.countrySelect, countries.map(c => c.name), "Selecciona...", 'country');
     showLoader(false);
 
-    // Initial view: show filters if on mobile
-    if (window.innerWidth <= 768) {
-        toggleFilters(true);
+    // Smart default: Automatically load Peru / Lima (or user's saved choice)
+    const targetCountry = localStorage.getItem('georadio_selected_country') || 'Peru';
+    const targetCity = localStorage.getItem('georadio_selected_city') || 'Lima';
+
+    if (countries.some(c => c.name.toLowerCase() === targetCountry.toLowerCase())) {
+        const matchedCountry = countries.find(c => c.name.toLowerCase() === targetCountry.toLowerCase()).name;
+        el.countrySelect.value = matchedCountry;
+        state.selectedCountry = matchedCountry;
+        updateFavCountryButton(matchedCountry);
+
+        const cities = await API.getCities(matchedCountry);
+        populateSelect(el.citySelect, cities.map(c => c.name), "Selecciona ciudad...", 'city', matchedCountry);
+        el.citySelect.disabled = false;
+        el.cityGroup.classList.remove('disabled');
+
+        if (cities.some(c => c.name.toLowerCase() === targetCity.toLowerCase())) {
+            const matchedCity = cities.find(c => c.name.toLowerCase() === targetCity.toLowerCase()).name;
+            el.citySelect.value = matchedCity;
+            state.selectedCity = matchedCity;
+            updateFavCityButton(matchedCity);
+            await loadStations(matchedCountry, matchedCity);
+        } else if (cities.length > 0) {
+            const firstCity = cities[0].name;
+            el.citySelect.value = firstCity;
+            state.selectedCity = firstCity;
+            updateFavCityButton(firstCity);
+            await loadStations(matchedCountry, firstCity);
+        }
+    } else {
+        // Initial view: show filters if on mobile
+        if (window.innerWidth <= 768) {
+            toggleFilters(true);
+        }
     }
 }
 
@@ -263,28 +295,19 @@ function setupEventListeners() {
     el.countrySelect.addEventListener('change', async (e) => {
         const country = e.target.value;
         state.selectedCountry = country;
+        localStorage.setItem('georadio_selected_country', country);
 
         // Ensure we are in Explore mode but DO NOT reset grid yet
-        // This keeps the user on the filter screen (especially mobile)
         if (state.currentView !== 'explore') {
             switchView('explore');
         }
 
         // Reset City (but keep Country selected)
-        // Update Fav Button
         updateFavCountryButton(country);
 
         el.citySelect.innerHTML = '<option value="" disabled selected>Cargando ciudades...</option>';
         el.citySelect.disabled = true;
         el.cityGroup.classList.add('disabled');
-
-        // DO NOT clear stations grid here yet. Wait for city selection.
-        // state.stations = []; 
-        // renderCurrentView(); 
-
-        // Show loader only inside the select? No, just wait.
-        // actually we can show loader briefly for cities
-        // showLoader(true); 
 
         const cities = await API.getCities(country);
         populateSelect(el.citySelect, cities.map(c => c.name), "Selecciona ciudad...", 'city', country);
@@ -295,8 +318,6 @@ function setupEventListeners() {
         // Reset and disable search until city is picked
         toggleSearch(false);
         el.searchInput.value = '';
-        // showLoader(false);
-        // Reset city favorite button
         updateFavCityButton(null);
     });
 
@@ -304,6 +325,7 @@ function setupEventListeners() {
     el.citySelect.addEventListener('change', async (e) => {
         const city = e.target.value;
         state.selectedCity = city;
+        localStorage.setItem('georadio_selected_city', city);
 
         updateFavCityButton(city); // Update Star
 
@@ -331,8 +353,12 @@ function setupEventListeners() {
         }
     });
 
-    // Player Controls
+    // Player Transport Controls
     if (el.btnPlay) el.btnPlay.addEventListener('click', () => player.toggle());
+    if (el.btnPrev) el.btnPrev.addEventListener('click', playPreviousStation);
+    if (el.btnNext) el.btnNext.addEventListener('click', playNextStation);
+
+    // Volume Slider & Mute Toggle
     if (el.volumeSlider) {
         const savedVol = Storage.getVolume();
         el.volumeSlider.value = savedVol;
@@ -342,13 +368,43 @@ function setupEventListeners() {
             const vol = parseFloat(e.target.value);
             player.setVolume(vol);
             Storage.setVolume(vol);
+            updateVolumeIcon(vol);
         });
+
+        const volIcon = document.querySelector('.volume-control .material-icons-round');
+        if (volIcon) {
+            volIcon.style.cursor = 'pointer';
+            let unmutedVol = savedVol || 0.8;
+            volIcon.addEventListener('click', () => {
+                const current = parseFloat(el.volumeSlider.value);
+                if (current > 0) {
+                    unmutedVol = current;
+                    el.volumeSlider.value = 0;
+                    player.setVolume(0);
+                    updateVolumeIcon(0);
+                } else {
+                    el.volumeSlider.value = unmutedVol;
+                    player.setVolume(unmutedVol);
+                    updateVolumeIcon(unmutedVol);
+                }
+            });
+        }
     }
 
-    // Navigation
-    if (el.navExplore) el.navExplore.addEventListener('click', () => switchView('explore'));
-    if (el.navFavorites) el.navFavorites.addEventListener('click', () => switchView('favorites'));
-    if (el.navTrends) el.navTrends.addEventListener('click', () => switchView('trends'));
+    // Genre Quick Filter Chips
+    setupGenreChips();
+
+    // Studio Sidebar Navigation & Mobile Navigation
+    document.querySelectorAll('.sidebar-nav-item, .mobile-nav .nav-item').forEach(item => {
+        const view = item.dataset.view;
+        if (view && view !== 'filters') {
+            item.addEventListener('click', () => {
+                switchView(view);
+                if (window.innerWidth <= 768) toggleFilters(false);
+            });
+        }
+    });
+
     if (el.navFilterToggle) el.navFilterToggle.addEventListener('click', () => toggleFilters());
     if (el.btnCloseFilters) el.btnCloseFilters.addEventListener('click', () => toggleFilters(false));
 
@@ -385,8 +441,6 @@ function setupEventListeners() {
             el.timerModal.classList.add('hidden');
         });
 
-        // Re-query options within the context or use the pre-defined ones
-        // Using el.timerOptions if it was queried after DOM ready (module does this)
         el.timerOptions.forEach(btn => {
             btn.addEventListener('click', () => {
                 const mins = parseInt(btn.dataset.min);
@@ -448,25 +502,160 @@ if (btnLogout) {
     });
 }
 
+// --- Volume Icon Helper ---
+function updateVolumeIcon(vol) {
+    const icon = document.querySelector('.volume-control .material-icons-round');
+    if (!icon) return;
+    if (vol === 0) icon.textContent = 'volume_off';
+    else if (vol < 0.4) icon.textContent = 'volume_down';
+    else icon.textContent = 'volume_up';
+}
+
+// --- Prev / Next Track Transport ---
+function playPreviousStation() {
+    if (!state.stations || state.stations.length === 0 || !state.currentStation) return;
+    const currentIndex = state.stations.findIndex(s => s.stationuuid === state.currentStation.stationuuid);
+    const prevIndex = (currentIndex - 1 + state.stations.length) % state.stations.length;
+    playStation(state.stations[prevIndex]);
+}
+
+function playNextStation() {
+    if (!state.stations || state.stations.length === 0 || !state.currentStation) return;
+    const currentIndex = state.stations.findIndex(s => s.stationuuid === state.currentStation.stationuuid);
+    const nextIndex = (currentIndex + 1) % state.stations.length;
+    playStation(state.stations[nextIndex]);
+}
+
+// --- Genre Quick Filter Chips ---
+function setupGenreChips() {
+    const chips = document.querySelectorAll('.genre-chip');
+    chips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            chips.forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+
+            const genre = normalizeText(chip.dataset.genre || '');
+            filterByGenre(genre);
+        });
+    });
+}
+
+function resetGenreChips() {
+    const chips = document.querySelectorAll('.genre-chip');
+    chips.forEach((c, idx) => c.classList.toggle('active', idx === 0));
+}
+
+function filterByGenre(genre) {
+    if (!state.stations) return;
+    
+    if (!genre) {
+        renderStationsList(el.stationsGrid, state.stations);
+        if (el.totalStations) el.totalStations.textContent = state.stations.length;
+        return;
+    }
+
+    const filtered = state.stations.filter(s => {
+        const tags = normalizeText(s.tags);
+        const name = normalizeText(s.name);
+        return tags.includes(genre) || name.includes(genre);
+    });
+
+    renderStationsList(el.stationsGrid, filtered);
+    if (el.totalStations) el.totalStations.textContent = filtered.length;
+}
+
+// --- Hero Spotlight Banner ---
+function updateSpotlight(station) {
+    const spotlightSection = document.getElementById('station-spotlight');
+    if (!spotlightSection) return;
+
+    if (!station) {
+        spotlightSection.style.display = 'none';
+        return;
+    }
+    spotlightSection.style.display = 'block';
+
+    const img = document.getElementById('spotlight-img');
+    const blurBg = document.getElementById('spotlight-blur-bg');
+    const title = document.getElementById('spotlight-title');
+    const tag = document.getElementById('spotlight-tag');
+    const loc = document.getElementById('spotlight-location');
+    const desc = document.getElementById('spotlight-desc');
+    const btnPlay = document.getElementById('btn-spotlight-play');
+    const btnFav = document.getElementById('btn-spotlight-fav');
+
+    const logo = station.favicon || `https://ui-avatars.com/api/?name=${encodeURIComponent(station.name)}&background=181824&color=fff`;
+    if (img) img.src = logo;
+    if (blurBg) blurBg.style.backgroundImage = `url('${logo}')`;
+    if (title) title.textContent = station.name;
+
+    const tagsArr = station.tags ? station.tags.split(',').map(t => t.trim().toUpperCase()).filter(Boolean) : [];
+    if (tag) tag.textContent = tagsArr.slice(0, 2).join(' • ') || 'FM STEREO';
+    if (loc) loc.textContent = (state.selectedCity ? `${state.selectedCity}, ` : '') + (state.selectedCountry || 'GLOBAL');
+
+    if (desc) {
+        desc.textContent = `Sintonizando la frecuencia en directo de ${station.name}. Transmisión de máxima fidelidad acústica sin cortes comerciales.`;
+    }
+
+    if (btnPlay) {
+        const isThisPlaying = state.currentStation && state.currentStation.stationuuid === station.stationuuid && player.isPlaying;
+        btnPlay.innerHTML = `
+            <span class="material-icons-round">${isThisPlaying ? 'pause' : 'play_arrow'}</span>
+            <span>${isThisPlaying ? 'PAUSAR' : 'ESCUCHAR AHORA'}</span>
+        `;
+        btnPlay.onclick = () => {
+            if (state.currentStation && state.currentStation.stationuuid === station.stationuuid) {
+                player.toggle();
+            } else {
+                playStation(station);
+            }
+        };
+    }
+
+    if (btnFav) {
+        const isFav = Storage.isFavoriteStation(station.stationuuid);
+        btnFav.className = `btn-spotlight-fav ${isFav ? 'active' : ''}`;
+        btnFav.querySelector('span').textContent = isFav ? 'favorite' : 'favorite_border';
+        btnFav.onclick = () => {
+            const added = Storage.toggleFavoriteStation(station);
+            btnFav.className = `btn-spotlight-fav ${added ? 'active' : ''}`;
+            btnFav.querySelector('span').textContent = added ? 'favorite' : 'favorite_border';
+            renderCurrentView();
+        };
+    }
+}
+
 // --- Logic ---
 async function loadStations(country, city) {
-    if (el.gridTitle) el.gridTitle.textContent = city + ", " + country;
+    if (el.gridTitle) el.gridTitle.innerHTML = `${city}, <span class="highlight">${country}</span>`;
+    const subtitle = document.getElementById('grid-subtitle');
+    if (subtitle) subtitle.textContent = `Transmitiendo en directo desde ${city}`;
+
     showLoader(true);
 
     const stations = await API.getStations(country, city);
     state.stations = stations;
 
     if (el.totalStations) el.totalStations.textContent = stations.length;
+
+    // Pick top editorial featured station for spotlight banner
+    if (stations && stations.length > 0) {
+        const featured = stations.find(s => {
+            const n = s.name.toLowerCase();
+            return n.includes('radiomar') || n.includes('mágica') || n.includes('ritmo') || n.includes('mega') || n.includes('inolvidable');
+        }) || stations[0];
+        updateSpotlight(featured);
+    } else {
+        updateSpotlight(null);
+    }
+
+    resetGenreChips();
     renderCurrentView();
     showLoader(false);
-
-    // Enable search if we have stations, or at least enable the input to allow zero-result awareness if desired.
-    // User asked to activate it "after selected country and city".
     toggleSearch(true);
 }
 
 async function loadTrends() {
-    // If country selected, show top for country
     showLoader(true);
     let trends = [];
     let title = 'Top Global';
@@ -475,18 +664,19 @@ async function loadTrends() {
         title = `Top 10 en ${state.selectedCountry}`;
         trends = await API.getTopCountryStations(state.selectedCountry, 10);
 
-        // Fallback if no country stations found (some countries might return 0)
         if (!trends || trends.length === 0) {
-            console.log("No top stations for country, falling back to global");
-            title = `Top Global (No se encontraron datos para ${state.selectedCountry})`;
+            title = `Top Global (Sin datos para ${state.selectedCountry})`;
             trends = await API.getTopStations(50);
         }
     } else {
-        title = 'Top Global (Selecciona un país para ver el suyo)';
+        title = 'Top Global Satelital';
         trends = await API.getTopStations(50);
     }
 
     el.gridTitle.textContent = title;
+    const subtitle = document.getElementById('grid-subtitle');
+    if (subtitle) subtitle.textContent = 'Las estaciones con mayor audiencia satelital del momento';
+
     state.trends = trends;
     renderStationsList(el.trendsGrid, trends);
     showLoader(false);
@@ -494,30 +684,32 @@ async function loadTrends() {
 
 function switchView(viewName) {
     state.currentView = viewName;
-
-    // Update Nav UI
     const isMobile = window.innerWidth <= 768;
 
-    if (el.navExplore) el.navExplore.classList.toggle('active', viewName === 'explore');
-    if (el.navFavorites) el.navFavorites.classList.toggle('active', viewName === 'favorites');
-    if (el.navTrends) el.navTrends.classList.toggle('active', viewName === 'trends');
-    if (el.navRecents) el.navRecents.classList.toggle('active', viewName === 'history');
-    
+    // Update Nav UI (both Desktop Sidebar and Mobile Bottom Nav)
+    document.querySelectorAll('.sidebar-nav-item, .mobile-nav .nav-item').forEach(item => {
+        item.classList.toggle('active', item.dataset.view === viewName);
+    });
+
     // Default hiding
     if (el.viewExplore) el.viewExplore.classList.add('hidden');
     if (el.viewFavorites) el.viewFavorites.classList.add('hidden');
     if (el.viewTrends) el.viewTrends.classList.add('hidden');
     if (el.viewRecents) el.viewRecents.classList.add('hidden');
 
+    const spotlightSection = document.getElementById('station-spotlight');
+
     // Update Content UI & Logic
     if (viewName === 'explore' && el.viewExplore) {
         el.viewExplore.classList.remove('hidden');
+        if (spotlightSection && state.stations && state.stations.length > 0) {
+            spotlightSection.style.display = 'block';
+        }
 
-        // Restore title or default
         if (state.selectedCity) {
-            el.gridTitle.textContent = `${state.selectedCity}, ${state.selectedCountry}`;
+            el.gridTitle.innerHTML = `${state.selectedCity}, <span class="highlight">${state.selectedCountry}</span>`;
         } else {
-            el.gridTitle.textContent = 'Explora el mundo';
+            el.gridTitle.innerHTML = 'Explora el <span class="highlight">Mundo</span>';
         }
 
         if (state.stations && state.stations.length > 0) {
@@ -535,23 +727,22 @@ function switchView(viewName) {
         }
     } else if (viewName === 'favorites') {
         if (el.viewFavorites) el.viewFavorites.classList.remove('hidden');
-        if (el.gridTitle) el.gridTitle.textContent = 'Mis Favoritos';
+        if (el.gridTitle) el.gridTitle.innerHTML = 'Mis <span class="highlight">Favoritos</span>';
+        const subtitle = document.getElementById('grid-subtitle');
+        if (subtitle) subtitle.textContent = 'Tus estaciones preferidas guardadas localmente';
         loadFavorites();
     } else if (viewName === 'trends') {
         if (el.viewTrends) el.viewTrends.classList.remove('hidden');
-        if (el.gridTitle) el.gridTitle.textContent = 'Top 50 Global';
         loadTrends();
     } else if (viewName === 'history') { 
         if (el.viewRecents) el.viewRecents.classList.remove('hidden');
-        if (el.gridTitle) el.gridTitle.textContent = 'Escuchado Recientemente';
+        if (el.gridTitle) el.gridTitle.innerHTML = 'Historial <span class="highlight">Reciente</span>';
+        const subtitle = document.getElementById('grid-subtitle');
+        if (subtitle) subtitle.textContent = 'Últimas frecuencias que has sintonizado';
         loadRecents();
     }
 
-    // Handle Filters Drawer vs Content
     if (isMobile) {
-        // Only auto-open on init if country missing. 
-        // If clicking Explorar explicitly, we stay there unless we decide otherwise.
-        // For now, toggleFilters(false) to ensure content is visible.
         toggleFilters(false);
     }
 }
@@ -559,47 +750,33 @@ function switchView(viewName) {
 function loadFavorites() {
     const favs = Storage.getFavoriteStations();
     renderStationsList(el.favoritesGrid, favs, true);
+    if (el.totalStations) el.totalStations.textContent = favs.length;
 }
 
 function loadRecents() {
     const recents = Storage.getRecents();
     renderStationsList(el.recentsGrid, recents);
+    if (el.totalStations) el.totalStations.textContent = recents.length;
 }
 
 function toggleFilters(forceState) {
     const newState = forceState !== undefined ? forceState : !state.isFiltersVisible;
     state.isFiltersVisible = newState;
-    
     const isMobile = window.innerWidth <= 768;
 
     if (newState) {
         el.filtersPanel.classList.add('active');
         if (isMobile) {
             el.filtersPanel.style.display = 'flex';
-            // EXCLUSIVE: Highlight Filters, deactivate others
-            if (el.navFilterToggle) el.navFilterToggle.classList.add('active');
-            if (el.navExplore) el.navExplore.classList.remove('active');
-            if (el.navFavorites) el.navFavorites.classList.remove('active');
-            if (el.navTrends) el.navTrends.classList.remove('active');
-        } else {
-            // Desktop behavior
             if (el.navFilterToggle) el.navFilterToggle.classList.add('active');
         }
     } else {
         el.filtersPanel.classList.remove('active');
         if (isMobile) {
             el.filtersPanel.style.display = 'none';
-            // RESTORE HIGHLIGHT of the actual view we are in
             if (el.navFilterToggle) el.navFilterToggle.classList.remove('active');
-            if (el.navExplore) el.navExplore.classList.toggle('active', state.currentView === 'explore');
-            if (el.navFavorites) el.navFavorites.classList.toggle('active', state.currentView === 'favorites');
-            if (el.navTrends) el.navTrends.classList.toggle('active', state.currentView === 'trends');
-            if (el.navRecents) el.navRecents.classList.toggle('active', state.currentView === 'history');
         } else {
-            if (el.navFilterToggle) el.navFilterToggle.classList.remove('active');
-            if (state.currentView === 'explore') {
-                el.filtersPanel.style.display = 'flex';
-            }
+            el.filtersPanel.style.display = 'flex';
         }
     }
 }
@@ -611,6 +788,8 @@ function renderCurrentView() {
         loadFavorites();
     } else if (state.currentView === 'trends') {
         loadTrends();
+    } else if (state.currentView === 'history') {
+        loadRecents();
     }
 }
 
@@ -621,8 +800,8 @@ function renderStationsList(container, stations, isFavView = false) {
     if (!stations || stations.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
-                <span class="material-icons-round">${isFavView ? 'favorite_border' : 'signal_wifi_off'}</span>
-                <p>${isFavView ? 'Aún no tienes favoritos.' : 'No se encontraron emisoras.'}</p>
+                <span class="material-icons-round">${isFavView ? 'favorite_border' : 'sensors_off'}</span>
+                <p>${isFavView ? 'Aún no tienes emisoras en favoritos.' : 'No se encontraron frecuencias en esta sintonía.'}</p>
             </div>
         `;
         return;
@@ -630,32 +809,41 @@ function renderStationsList(container, stations, isFavView = false) {
 
     stations.forEach(station => {
         const card = document.createElement('div');
-        card.className = 'station-card';
+        const isPlayingThis = state.currentStation && state.currentStation.stationuuid === station.stationuuid && player.isPlaying;
+        card.className = `station-card ${isPlayingThis ? 'playing' : ''}`;
+        card.dataset.id = station.stationuuid;
 
-        // Check if favorite
         const isFav = Storage.isFavoriteStation(station.stationuuid);
-
         const logoUrl = station.favicon || '';
 
         card.innerHTML = `
             <div class="card-actions">
                 ${station.whatsapp ? `
-                <button class="btn-whatsapp" onclick="event.stopPropagation(); window.open('https://wa.me/${station.whatsapp}', '_blank')">
+                <button class="btn-whatsapp" title="Enviar WhatsApp" onclick="event.stopPropagation(); window.open('https://wa.me/${station.whatsapp}', '_blank')">
                     <span class="material-icons-round">chat</span>
                 </button>` : ''}
-                <button class="btn-fav ${isFav ? 'active' : ''}" data-id="${station.stationuuid}">
+                <button class="btn-fav ${isFav ? 'active' : ''}" data-id="${station.stationuuid}" title="${isFav ? 'Quitar de favoritos' : 'Guardar favorito'}">
                     <span class="material-icons-round">${isFav ? 'favorite' : 'favorite_border'}</span>
                 </button>
             </div>
-            <img src="${logoUrl}" class="station-logo" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(station.name)}&background=00f3ff&color=000'">
-            <div class="station-name">${station.name}</div>
-            <div class="station-tags">${station.tags ? station.tags.split(',').slice(0, 2).join(', ') : 'FM'}</div>
+            <div class="card-cover-wrap">
+                <img src="${logoUrl}" class="station-logo" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(station.name)}&background=181824&color=fff'" alt="${station.name}">
+                <div class="card-play-overlay">
+                    <span class="material-icons-round">${isPlayingThis ? 'pause' : 'play_arrow'}</span>
+                </div>
+            </div>
+            <div class="station-name" title="${station.name}">${station.name}</div>
+            <div class="station-tags">${station.tags ? station.tags.split(',').slice(0, 2).join(', ') : 'FM STEREO'}</div>
         `;
 
         // Click on card plays
         card.addEventListener('click', (e) => {
-            if (e.target.closest('.btn-fav')) return;
-            playStation(station);
+            if (e.target.closest('.btn-fav') || e.target.closest('.btn-whatsapp')) return;
+            if (state.currentStation && state.currentStation.stationuuid === station.stationuuid) {
+                player.toggle();
+            } else {
+                playStation(station);
+            }
         });
 
         // Click on heart
@@ -675,6 +863,13 @@ function renderStationsList(container, stations, isFavView = false) {
                     if (container.children.length === 0) renderStationsList(container, [], true);
                 }
             }
+            
+            // Sync spotlight favorite button if this station is currently showcased
+            const spotFav = document.getElementById('btn-spotlight-fav');
+            if (spotFav && state.currentStation && state.currentStation.stationuuid === station.stationuuid) {
+                spotFav.className = `btn-spotlight-fav ${added ? 'active' : ''}`;
+                spotFav.querySelector('span').textContent = added ? 'favorite' : 'favorite_border';
+            }
         });
 
         container.appendChild(card);
@@ -682,7 +877,6 @@ function renderStationsList(container, stations, isFavView = false) {
 }
 
 async function playStation(station) {
-    // Local-only maintenance check (no network call that can block)
     const isMaint = localStorage.getItem('MAINTENANCE_MODE') === 'true';
     if (isMaint) {
         maint.check();
@@ -698,8 +892,8 @@ async function playStation(station) {
     // Update UI with null guards
     if (el.playerStationName) el.playerStationName.textContent = station.name;
     if (el.playerStatus) {
-        el.playerStatus.textContent = "Conectando...";
-        el.playerStatus.style.color = "var(--primary)";
+        el.playerStatus.textContent = "Conectando señal...";
+        el.playerStatus.style.color = "var(--primary-accent)";
     }
 
     if (el.playerLogo) {
@@ -709,6 +903,11 @@ async function playStation(station) {
             el.playerLogo.innerHTML = `<span class="material-icons-round">radio</span>`;
         }
     }
+
+    // Enable Transport Controls
+    if (el.btnPlay) el.btnPlay.disabled = false;
+    if (el.btnPrev) el.btnPrev.disabled = false;
+    if (el.btnNext) el.btnNext.disabled = false;
 
     // Update WhatsApp Button in Player
     if (el.btnPlayerWhatsapp) {
@@ -721,55 +920,93 @@ async function playStation(station) {
         }
     }
 
-    if (el.btnPlay) el.btnPlay.disabled = false;
+    // Sync Spotlight with active playing station
+    updateSpotlight(station);
+
+    // Update playing indicator on cards
+    document.querySelectorAll('.station-card').forEach(c => {
+        c.classList.toggle('playing', c.dataset.id === station.stationuuid);
+        const icon = c.querySelector('.card-play-overlay .material-icons-round');
+        if (icon) icon.textContent = c.dataset.id === station.stationuuid ? 'pause' : 'play_arrow';
+    });
 
     // Play
     try {
-        Storage.addRecent(station); // Add to history
-    } catch(e) { /* storage may fail */ }
-    
+        Storage.addRecent(station);
+    } catch(e) { }
+
     if (typeof player.setMetadata === 'function') {
         player.setMetadata(station);
     }
-    
+
     let finalUrl = station.url_resolved || station.url;
     if (finalUrl && finalUrl.startsWith('http://')) {
         finalUrl = finalUrl.replace('http://', 'https://');
     }
     player.play(finalUrl);
-
-    // Stop Idle Timer because we are listening
     Auth.stopIdleTimer();
 }
 
 // --- Player Callbacks ---
 function setupPlayerCallbacks() {
     player.onPlay = () => {
-        if (el.playerStatus) { el.playerStatus.textContent = "Reproduciendo"; el.playerStatus.style.color = "#0f0"; }
+        if (el.playerStatus) { 
+            el.playerStatus.textContent = "En Directo • Hi-Fi"; 
+            el.playerStatus.style.color = "#10b981"; 
+        }
         if (el.playIcon) el.playIcon.textContent = "pause";
         if (el.btnPlay) el.btnPlay.classList.add('playing');
+
+        // Update cards and spotlight
+        if (state.currentStation) {
+            updateSpotlight(state.currentStation);
+            document.querySelectorAll('.station-card').forEach(c => {
+                const isThis = c.dataset.id === state.currentStation.stationuuid;
+                c.classList.toggle('playing', isThis);
+                const icon = c.querySelector('.card-play-overlay .material-icons-round');
+                if (icon) icon.textContent = isThis ? 'pause' : 'play_arrow';
+            });
+        }
     };
 
     player.onPause = () => {
-        if (el.playerStatus) { el.playerStatus.textContent = "Pausado"; el.playerStatus.style.color = "var(--text-muted)"; }
+        if (el.playerStatus) { 
+            el.playerStatus.textContent = "Pausado"; 
+            el.playerStatus.style.color = "var(--text-muted)"; 
+        }
         if (el.playIcon) el.playIcon.textContent = "play_arrow";
         if (el.btnPlay) el.btnPlay.classList.remove('playing');
+
+        if (state.currentStation) {
+            updateSpotlight(state.currentStation);
+            document.querySelectorAll('.station-card').forEach(c => {
+                c.classList.remove('playing');
+                const icon = c.querySelector('.card-play-overlay .material-icons-round');
+                if (icon) icon.textContent = 'play_arrow';
+            });
+        }
         Auth.startIdleTimer();
     };
 
     player.onError = () => {
-        if (el.playerStatus) { el.playerStatus.textContent = "Error de conexión"; el.playerStatus.style.color = "var(--accent)"; }
+        if (el.playerStatus) { 
+            el.playerStatus.textContent = "Error de señal satelital"; 
+            el.playerStatus.style.color = "var(--accent-coral)"; 
+        }
         if (el.playIcon) el.playIcon.textContent = "error_outline";
         Auth.startIdleTimer();
     };
 
     player.onLoadStart = () => {
-        if (el.playerStatus) el.playerStatus.textContent = "Buffering...";
+        if (el.playerStatus) el.playerStatus.textContent = "Sincronizando buffer...";
         Auth.stopIdleTimer();
     };
 
     player.onTimerEnd = () => {
-        if (el.playerStatus) { el.playerStatus.textContent = "Zzz... (Sleep)"; el.playerStatus.style.color = "var(--secondary)"; }
+        if (el.playerStatus) { 
+            el.playerStatus.textContent = "Zzz... (Temporizador)"; 
+            el.playerStatus.style.color = "var(--secondary)"; 
+        }
         if (el.btnSleep) el.btnSleep.classList.remove('active');
         Auth.startIdleTimer();
     };

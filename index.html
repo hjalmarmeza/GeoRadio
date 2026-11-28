@@ -22,8 +22,8 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="css/style.css?v=v5-premium">
-    <link rel="stylesheet" href="css/premium.css?v=v1">
+    <link rel="stylesheet" href="css/style.css?v=v6-premium">
+    <link rel="stylesheet" href="css/premium.css?v=v2-spotlight">
 
     <!-- Leaflet (Maps) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -178,11 +178,33 @@
         <!-- Sidebar Filters -->
         <aside class="filters-panel glass-panel" id="filters-panel">
             <div class="panel-header-row">
-                <h2>Sintonización</h2>
+                <h2>Consola de Control</h2>
                 <button class="btn-icon btn-close-mobile" id="btn-close-filters">
                     <span class="material-icons-round">close</span>
                 </button>
             </div>
+
+            <!-- Studio Navigation Menu -->
+            <nav class="sidebar-nav">
+                <button class="sidebar-nav-item active" data-view="explore">
+                    <span class="material-icons-round">explore</span>
+                    <span>Explorar Emisoras</span>
+                </button>
+                <button class="sidebar-nav-item" data-view="favorites">
+                    <span class="material-icons-round">star</span>
+                    <span>Mis Favoritos</span>
+                </button>
+                <button class="sidebar-nav-item" data-view="trends">
+                    <span class="material-icons-round">local_fire_department</span>
+                    <span>Top Tendencias</span>
+                </button>
+                <button class="sidebar-nav-item" data-view="history">
+                    <span class="material-icons-round">history</span>
+                    <span>Historial Reciente</span>
+                </button>
+            </nav>
+
+            <div class="decor-line"></div>
             
             <div class="control-group">
                 <div class="label-row">
@@ -219,14 +241,13 @@
             <div class="stats-mini">
                 <div class="stat">
                     <span class="stat-val" id="count-stations">0</span>
-                    <span class="stat-label">FRECUENCIAS</span>
+                    <span class="stat-label">FRECUENCIAS DETECTADAS</span>
+                </div>
+                <div class="stat-telemetry">
+                    <span class="signal-tag"><span class="dot-live"></span> SATÉLITE DIGITAL</span>
+                    <span class="codec-tag">AAC / HI-FI</span>
                 </div>
             </div>
-
-            <button class="btn-ghost" id="btn-favorites">
-                <span class="material-icons-round">favorite</span>
-                MIS FAVORITOS
-            </button>
 
             <!-- Admin Tools (Hidden by default) -->
             <div id="admin-tools" class="admin-tools hidden">
@@ -242,10 +263,13 @@
         <!-- Main Grid Area -->
         <main class="stations-grid-container">
             <div class="grid-header">
-                <h2 id="grid-title">Estaciones <span class="highlight">Populares</span></h2>
+                <div>
+                    <h2 id="grid-title">Estaciones <span class="highlight">Populares</span></h2>
+                    <p class="grid-subtitle" id="grid-subtitle">Señales en vivo transmitiendo con calidad de estudio</p>
+                </div>
                 <div class="search-wrap">
                     <span class="material-icons-round">search</span>
-                    <input type="text" id="station-search" class="glass-input" placeholder="Buscar por nombre...">
+                    <input type="text" id="station-search" class="glass-input" placeholder="Buscar por emisora o género...">
                 </div>
             </div>
 
@@ -255,6 +279,49 @@
 
             <!-- TABS CONTENT: EXPLORE -->
             <div id="view-explore">
+                <!-- Hero Spotlight Banner -->
+                <section class="station-spotlight" id="station-spotlight">
+                    <div class="spotlight-blur-bg" id="spotlight-blur-bg"></div>
+                    <div class="spotlight-card">
+                        <div class="spotlight-cover">
+                            <img id="spotlight-img" src="https://mmo.aiircdn.com/766/66390ff00cacd.png" alt="Destacada" class="spotlight-logo" onerror="this.src='https://ui-avatars.com/api/?name=FM&background=181822&color=fff'">
+                            <div class="spotlight-live-pill">
+                                <span class="dot-live"></span>
+                                <span>ON AIR</span>
+                            </div>
+                        </div>
+                        <div class="spotlight-details">
+                            <div class="spotlight-meta">
+                                <span class="spotlight-badge" id="spotlight-tag">SALSA & TROPICAL</span>
+                                <span class="spotlight-location" id="spotlight-location">LIMA, PERÚ</span>
+                            </div>
+                            <h1 class="spotlight-heading" id="spotlight-title">Radiomar 106.3 FM</h1>
+                            <p class="spotlight-tagline" id="spotlight-desc">Sintonizando la estación líder en vivo con transmisión de alta fidelidad sin interrupciones.</p>
+                            <div class="spotlight-btn-row">
+                                <button class="btn-spotlight-play" id="btn-spotlight-play">
+                                    <span class="material-icons-round">play_arrow</span>
+                                    <span>ESCUCHAR AHORA</span>
+                                </button>
+                                <button class="btn-spotlight-fav" id="btn-spotlight-fav" title="Agregar a Favoritos">
+                                    <span class="material-icons-round">favorite_border</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Quick Genre Filter Chips -->
+                <div class="genre-chips-bar" id="genre-chips-bar">
+                    <button class="genre-chip active" data-genre="">Todas las frecuencias</button>
+                    <button class="genre-chip" data-genre="salsa">💃 Salsa & Tropical</button>
+                    <button class="genre-chip" data-genre="rock">🎸 Rock & Classic</button>
+                    <button class="genre-chip" data-genre="balada">💖 Romántica & Baladas</button>
+                    <button class="genre-chip" data-genre="pop">✨ Pop & Hits</button>
+                    <button class="genre-chip" data-genre="noticias">📰 Noticias & Deportes</button>
+                    <button class="genre-chip" data-genre="cumbia">🎶 Cumbia & Ritmo</button>
+                    <button class="genre-chip" data-genre="80s">📻 80s & 90s</button>
+                </div>
+
                 <div class="stations-grid" id="stations-grid">
                     <!-- Cards inject via JS -->
                 </div>
@@ -371,7 +438,7 @@
     </div>
 
     <!-- Scripts -->
-    <script type="module" src="js/app.js?v=v5-premium"></script>
+    <script type="module" src="js/app.js?v=v6-premium"></script>
     <script>
         // --- FORCE REFRESH SERVICE WORKER MECHANISM ---
         if ('serviceWorker' in navigator) {
