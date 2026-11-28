@@ -930,10 +930,11 @@ function updateSpotlight(station) {
     if (blurBg) blurBg.style.backgroundImage = `url('${logo}')`;
     if (title) title.textContent = station.name;
 
-    const tagsArr = station.tags ? station.tags.split(',').map(t => t.trim().toUpperCase()).filter(Boolean) : [];
-    if (tag) tag.textContent = tagsArr.slice(0, 2).join(' • ') || 'FM STEREO';
+    const tagsArr = station.tags ? station.tags.split(',').map(t => t.trim()).filter(Boolean) : [];
+    const formattedTags = tagsArr.slice(0, 2).map(t => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()).join(' • ');
+    if (tag) tag.textContent = formattedTags || 'Música & En Directo';
     const freq = extractFrequency(station.name);
-    if (loc) loc.textContent = freq ? `${freq} • STEREO` : 'AUDIO DIGITAL';
+    if (loc) loc.textContent = freq ? freq : 'LIMA';
 
     if (desc) {
         desc.textContent = `Sintonizando la frecuencia en directo de ${station.name}. Transmisión de máxima fidelidad acústica sin cortes comerciales.`;
