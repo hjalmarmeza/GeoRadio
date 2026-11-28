@@ -643,6 +643,34 @@ function setupEventListeners() {
     if (el.navFilterToggle) el.navFilterToggle.addEventListener('click', () => toggleFilters());
     if (el.btnCloseFilters) el.btnCloseFilters.addEventListener('click', () => toggleFilters(false));
 
+    // Popular World Destinations Shortcuts in Sintonizador Sheet
+    document.querySelectorAll('.chip-pop-country').forEach(chip => {
+        chip.addEventListener('click', async () => {
+            const country = chip.dataset.country;
+            const city = chip.dataset.city;
+            triggerHaptic('medium');
+            toggleFilters(false);
+
+            el.countrySelect.value = country;
+            state.selectedCountry = country;
+            localStorage.setItem('georadio_selected_country', country);
+
+            showLoader(true);
+            const cities = await API.getCities(country);
+            populateSelect(el.citySelect, cities.map(c => c.name), "Selecciona ciudad...", 'city', country);
+            el.citySelect.value = city;
+            state.selectedCity = city;
+            localStorage.setItem('georadio_selected_city', city);
+            el.citySelect.disabled = false;
+            el.cityGroup.classList.remove('disabled');
+
+            if (state.currentView !== 'explore') {
+                switchView('explore');
+            }
+            await loadStations(country, city);
+        });
+    });
+
     // Apple Bottom Sheet Backdrop & Drag Gestures
     const sheetBackdrop = document.getElementById('sheet-backdrop');
     if (sheetBackdrop) {

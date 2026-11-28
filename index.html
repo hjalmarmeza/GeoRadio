@@ -41,8 +41,8 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="css/style.css?v=v18-airy-apple">
-    <link rel="stylesheet" href="css/premium.css?v=v18-airy-apple">
+    <link rel="stylesheet" href="css/style.css?v=v19-world-radio">
+    <link rel="stylesheet" href="css/premium.css?v=v19-world-radio">
 
     <!-- Leaflet (Maps) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -213,10 +213,11 @@
                     <input type="text" id="station-search" placeholder="Buscar frecuencia o género...">
                 </div>
 
-                <!-- Tuner Flyout Toggle -->
-                <button class="btn-tuner-toggle" id="btn-tuner-toggle" title="Abrir Sintonizador Satelital">
-                    <span class="material-icons-round">satellite_alt</span>
+                <!-- Tuner Flyout Toggle (World Radio Location Picker) -->
+                <button class="btn-tuner-toggle" id="btn-tuner-toggle" title="Cambiar País y Ciudad del Mundo">
+                    <span class="material-icons-round">public</span>
                     <span class="tuner-badge-label" id="current-location-chip">LIMA, PERÚ</span>
+                    <span class="material-icons-round tuner-caret">expand_more</span>
                 </button>
 
                 <button class="btn-spatial-icon" id="btn-theme-toggle" title="Modo Visual">
@@ -239,33 +240,34 @@
         <!-- Backdrop for Apple Bottom Sheet (Mobile) -->
         <div class="sheet-backdrop hidden" id="sheet-backdrop"></div>
 
-        <!-- Apple Bottom Sheet / Spatial Tuner Flyout -->
+        <!-- Apple Bottom Sheet / Spatial Tuner Flyout (World Radio Tuner) -->
         <aside class="filters-panel glass-panel ios-sheet" id="filters-panel">
             <!-- iOS Pull-Down Grabber Handle -->
             <div class="sheet-grabber-bar"></div>
 
             <div class="panel-header-row">
                 <div class="panel-title-wrap">
-                    <span class="material-icons-round" style="color: var(--primary-accent);">tune</span>
-                    <h2>Sintonizar Región</h2>
+                    <span class="material-icons-round" style="color: var(--apple-blue, #38bdf8);">public</span>
+                    <h2>Sintonizador Mundial</h2>
                 </div>
                 <button class="btn-icon btn-close-mobile" id="btn-close-filters" title="Cerrar">
                     <span class="material-icons-round">close</span>
                 </button>
             </div>
+            <p class="panel-sub-desc">Sintoniza miles de emisoras en vivo de más de 100 países del mundo.</p>
 
             <!-- iOS Inset Grouped Region Selectors -->
             <div class="ios-grouped-card">
                 <div class="control-group ios-grouped-row">
                     <div class="label-row">
-                        <label>PAÍS / REGIÓN</label>
+                        <label>PAÍS / REGIÓN (100+ Países)</label>
                         <button class="btn-fav-toggle" id="btn-fav-country" title="Guardar país">
                             <span class="material-icons-round">star_border</span>
                         </button>
                     </div>
                     <div class="custom-select-wrapper">
                         <select id="country-select" class="glass-input">
-                            <option value="">Cargando países...</option>
+                            <option value="">Cargando países del mundo...</option>
                         </select>
                         <span class="material-icons-round chevron">expand_more</span>
                     </div>
@@ -275,7 +277,7 @@
 
                 <div class="control-group ios-grouped-row disabled" id="city-group">
                     <div class="label-row">
-                        <label>CIUDAD / ÁREA</label>
+                        <label>CIUDAD / ÁREA METROPOLITANA</label>
                         <button class="btn-fav-toggle" id="btn-fav-city" title="Guardar ciudad">
                             <span class="material-icons-round">star_border</span>
                         </button>
@@ -286,6 +288,19 @@
                         </select>
                         <span class="material-icons-round chevron">expand_more</span>
                     </div>
+                </div>
+            </div>
+
+            <!-- Accesos Rápidos a Países Populares (World Radio Shortcuts) -->
+            <div class="popular-countries-section">
+                <span class="pop-section-title">DESTINOS MUNDIALES DESTACADOS:</span>
+                <div class="pop-chips-grid">
+                    <button type="button" class="chip-pop-country" data-country="Peru" data-city="Lima">🇵🇪 Lima, Perú</button>
+                    <button type="button" class="chip-pop-country" data-country="Spain" data-city="Madrid">🇪🇸 Madrid, España</button>
+                    <button type="button" class="chip-pop-country" data-country="Mexico" data-city="Ciudad de México">🇲🇽 CDMX, México</button>
+                    <button type="button" class="chip-pop-country" data-country="Argentina" data-city="Buenos Aires">🇦🇷 Buenos Aires</button>
+                    <button type="button" class="chip-pop-country" data-country="Colombia" data-city="Bogotá">🇨🇴 Bogotá, Col</button>
+                    <button type="button" class="chip-pop-country" data-country="United States" data-city="Miami">🇺🇸 Miami, USA</button>
                 </div>
             </div>
 
@@ -577,19 +592,19 @@
 
     <!-- Mobile Nav -->
     <nav class="mobile-nav">
-        <button class="nav-item active" id="btn-mobile-filters" data-view="filters">
-            <span class="material-icons-round">tune</span>
-            <span>Sintonizador</span>
+        <button class="nav-item" id="btn-mobile-filters" data-view="filters" title="Cambiar País y Ciudad">
+            <span class="material-icons-round">public</span>
+            <span>Mundial</span>
         </button>
-        <button class="nav-item" data-view="favorites">
+        <button class="nav-item active" data-view="explore" title="Emisoras en Vivo">
+            <span class="material-icons-round">radio</span>
+            <span>En Vivo</span>
+        </button>
+        <button class="nav-item" data-view="favorites" title="Emisoras Favoritas">
             <span class="material-icons-round">star</span>
             <span>Favoritos</span>
         </button>
-        <button class="nav-item" data-view="explore">
-            <span class="material-icons-round">explore</span>
-            <span>Explorar</span>
-        </button>
-        <button class="nav-item" data-view="trends">
+        <button class="nav-item" data-view="trends" title="Emisoras en Tendencia">
             <span class="material-icons-round">local_fire_department</span>
             <span>Tendencias</span>
         </button>
@@ -613,7 +628,7 @@
     </div>
 
     <!-- Scripts -->
-    <script type="module" src="js/app.js?v=v18-airy-apple"></script>
+    <script type="module" src="js/app.js?v=v19-world-radio"></script>
     <script>
         // --- FORCE REFRESH SERVICE WORKER MECHANISM ---
         if ('serviceWorker' in navigator) {
