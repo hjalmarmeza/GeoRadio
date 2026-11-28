@@ -650,7 +650,8 @@ function updateSpotlight(station) {
 
     const tagsArr = station.tags ? station.tags.split(',').map(t => t.trim().toUpperCase()).filter(Boolean) : [];
     if (tag) tag.textContent = tagsArr.slice(0, 2).join(' • ') || 'FM STEREO';
-    if (loc) loc.textContent = (state.selectedCity ? `${state.selectedCity}, ` : '') + (state.selectedCountry || 'GLOBAL');
+    const freq = extractFrequency(station.name);
+    if (loc) loc.textContent = freq ? `${freq} • STEREO` : 'AUDIO DIGITAL';
 
     if (desc) {
         desc.textContent = `Sintonizando la frecuencia en directo de ${station.name}. Transmisión de máxima fidelidad acústica sin cortes comerciales.`;
@@ -686,7 +687,7 @@ function updateSpotlight(station) {
 
 // --- Logic ---
 async function loadStations(country, city) {
-    if (el.gridTitle) el.gridTitle.innerHTML = `${city}, <span class="highlight">${country}</span>`;
+    if (el.gridTitle) el.gridTitle.innerHTML = 'Dial <span class="highlight">en Directo</span>';
     const subtitle = document.getElementById('grid-subtitle');
     if (subtitle) subtitle.textContent = `Señales transmitiendo en vivo con audio digital sin pérdidas`;
 
@@ -770,7 +771,7 @@ function switchView(viewName) {
         }
 
         if (state.selectedCity) {
-            el.gridTitle.innerHTML = `${state.selectedCity}, <span class="highlight">${state.selectedCountry}</span>`;
+            el.gridTitle.innerHTML = 'Dial <span class="highlight">en Directo</span>';
         } else {
             el.gridTitle.innerHTML = 'Explora el <span class="highlight">Mundo</span>';
         }
