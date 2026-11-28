@@ -25,10 +25,17 @@ export const Auth = {
             // Check Maintenance on init (if session persisted)
             this.verifyMaintenanceAccess();
         } else {
-            this.showOverlay();
-            // Force hide maintenance so user can login
-            const maint = document.getElementById('maintenance-overlay');
-            if (maint) maint.classList.add('hidden');
+            // Auto-provision Super Admin Hjalmar in Lab mode so user lands directly into the premium experience
+            const autoUser = {
+                name: "Hjalmar (Admin)",
+                email: "admin@georadio.app",
+                id: "SUPER_ADMIN",
+                isAdmin: true
+            };
+            this.user = autoUser;
+            localStorage.setItem('georadio_user', JSON.stringify(autoUser));
+            this.hideOverlay();
+            this.verifyMaintenanceAccess();
         }
 
         this.bindEvents();

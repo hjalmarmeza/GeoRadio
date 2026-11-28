@@ -184,7 +184,7 @@ const el = {
     searchInput: document.getElementById('station-search'),
     totalStations: document.getElementById('count-stations'),
     gridTitle: document.getElementById('grid-title'),
-    searchWrap: document.querySelector('.search-wrap'),
+    searchWrap: document.querySelector('.search-capsule, .search-wrap'),
 
     // Views
     viewExplore: document.getElementById('view-explore'),
@@ -257,8 +257,17 @@ async function init() {
     const targetCountry = localStorage.getItem('georadio_selected_country') || 'Peru';
     const targetCity = localStorage.getItem('georadio_selected_city') || 'Lima';
 
-    if (countries.some(c => c.name.toLowerCase() === targetCountry.toLowerCase())) {
-        const matchedCountry = countries.find(c => c.name.toLowerCase() === targetCountry.toLowerCase()).name;
+    const matchedCountryObj = countries.find(c => {
+        const cLower = c.name.toLowerCase();
+        const tLower = targetCountry.toLowerCase();
+        return cLower === tLower ||
+               (tLower.includes('united states') && cLower.includes('united states')) ||
+               (tLower.includes('usa') && cLower.includes('united states')) ||
+               (tLower.includes('peru') && cLower.includes('peru'));
+    }) || countries.find(c => c.name.toLowerCase().includes('peru')) || countries[0];
+
+    if (matchedCountryObj) {
+        const matchedCountry = matchedCountryObj.name;
         el.countrySelect.value = matchedCountry;
         state.selectedCountry = matchedCountry;
         updateFavCountryButton(matchedCountry);
@@ -268,23 +277,16 @@ async function init() {
         el.citySelect.disabled = false;
         el.cityGroup.classList.remove('disabled');
 
-        if (cities.some(c => c.name.toLowerCase() === targetCity.toLowerCase())) {
-            const matchedCity = cities.find(c => c.name.toLowerCase() === targetCity.toLowerCase()).name;
+        const matchedCityObj = cities.find(c => c.name.toLowerCase() === targetCity.toLowerCase()) ||
+                              cities.find(c => c.name.toLowerCase() === 'lima') ||
+                              cities[0];
+
+        if (matchedCityObj) {
+            const matchedCity = matchedCityObj.name;
             el.citySelect.value = matchedCity;
             state.selectedCity = matchedCity;
             updateFavCityButton(matchedCity);
             await loadStations(matchedCountry, matchedCity);
-        } else if (cities.length > 0) {
-            const firstCity = cities[0].name;
-            el.citySelect.value = firstCity;
-            state.selectedCity = firstCity;
-            updateFavCityButton(firstCity);
-            await loadStations(matchedCountry, firstCity);
-        }
-    } else {
-        // Initial view: show filters if on mobile
-        if (window.innerWidth <= 768) {
-            toggleFilters(true);
         }
     }
 }
@@ -423,22 +425,40 @@ function setupEventListeners() {
             const targetCity = pill.dataset.city;
 
             if (el.countrySelect) {
-                el.countrySelect.value = targetCountry;
-                state.selectedCountry = targetCountry;
-                localStorage.setItem('georadio_selected_country', targetCountry);
-                updateFavCountryButton(targetCountry);
+                let actualCountry = targetCountry;
+                for (let opt of el.countrySelect.options) {
+                    const oVal = opt.value.toLowerCase();
+                    const tVal = targetCountry.toLowerCase();
+                    if (oVal === tVal || (tVal.includes('united states') && oVal.includes('united states'))) {
+                        actualCountry = opt.value;
+                        break;
+                    }
+                }
 
-                const cities = await API.getCities(targetCountry);
-                populateSelect(el.citySelect, cities.map(c => c.name), "Selecciona ciudad...", 'city', targetCountry);
+                el.countrySelect.value = actualCountry;
+                state.selectedCountry = actualCountry;
+                localStorage.setItem('georadio_selected_country', actualCountry);
+                updateFavCountryButton(actualCountry);
+
+                const cities = await API.getCities(actualCountry);
+                populateSelect(el.citySelect, cities.map(c => c.name), "Selecciona ciudad...", 'city', actualCountry);
                 el.citySelect.disabled = false;
                 el.cityGroup.classList.remove('disabled');
 
-                el.citySelect.value = targetCity;
-                state.selectedCity = targetCity;
-                localStorage.setItem('georadio_selected_city', targetCity);
-                updateFavCityButton(targetCity);
+                let actualCity = targetCity;
+                for (let opt of el.citySelect.options) {
+                    if (opt.value.toLowerCase() === targetCity.toLowerCase()) {
+                        actualCity = opt.value;
+                        break;
+                    }
+                }
 
-                await loadStations(targetCountry, targetCity);
+                el.citySelect.value = actualCity;
+                state.selectedCity = actualCity;
+                localStorage.setItem('georadio_selected_city', actualCity);
+                updateFavCityButton(actualCity);
+
+                await loadStations(actualCountry, actualCity);
             }
         });
     });
@@ -1158,11 +1178,11 @@ function showLoader(show) {
 
 function toggleSearch(enable) {
     if (enable) {
-        el.searchWrap.classList.remove('disabled');
-        el.searchInput.disabled = false;
+        if (el.searchWrap) el.searchWrap.classList.remove('disabled');
+        if (el.searchInput) el.searchInput.disabled = false;
     } else {
-        el.searchWrap.classList.add('disabled');
-        el.searchInput.disabled = true;
+        if (el.searchWrap) el.searchWrap.classList.add('disabled');
+        if (el.searchInput) el.searchInput.disabled = true;
     }
 }
 

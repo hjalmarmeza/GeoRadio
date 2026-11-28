@@ -361,13 +361,14 @@ body {
    ========================================================================== */
 .spatial-stage-wrapper {
     display: flex;
-    height: calc(100vh - 84px) !important;
-    height: calc(100dvh - 84px) !important;
+    height: 100vh !important;
+    height: 100dvh !important;
     overflow: hidden;
     position: relative;
     max-width: 1440px;
     margin: 0 auto;
-    padding: 1.25rem 2rem 110px 2rem; /* Leave 110px bottom padding for Dynamic Island */
+    padding: 88px 2rem 110px 2rem; /* 88px top clears floating header completely! */
+    box-sizing: border-box;
 }
 
 .spatial-viewport {
@@ -387,11 +388,13 @@ body {
 .spatial-hubs-bar {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     margin-bottom: 1.25rem;
     overflow-x: auto;
     scrollbar-width: none;
-    padding: 2px 0;
+    padding: 4px 0;
+    flex-shrink: 0;
+    min-height: 42px;
 }
 
 .hubs-label {
@@ -438,6 +441,7 @@ body {
     border-radius: var(--radius-stage);
     overflow: hidden;
     margin-bottom: 1.75rem;
+    flex-shrink: 0;
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
     border: 1px solid var(--glass-border-highlight);
     box-shadow: var(--shadow-spatial-stage);
@@ -705,6 +709,7 @@ body {
     padding-bottom: 1.15rem;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
 }
 
 .genre-chips-bar::-webkit-scrollbar {
@@ -1530,5 +1535,55 @@ body {
         right: 12px;
         width: auto;
         max-height: calc(100vh - 180px);
+    }
+}
+
+/* ==========================================================================
+   VisionOS Spatial Auth Modal & Card
+   ========================================================================== */
+.auth-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 5, 12, 0.72);
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
+}
+
+.auth-overlay.hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    display: none !important;
+}
+
+.auth-card {
+    position: relative;
+    width: min(440px, 92vw);
+    padding: 36px 32px;
+    background: var(--glass-card-bg);
+    backdrop-filter: blur(36px);
+    -webkit-backdrop-filter: blur(36px);
+    border: 1px solid var(--glass-border-specular);
+    border-radius: 28px;
+    box-shadow: var(--glass-shadow-floating), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    animation: spatialModalIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes spatialModalIn {
+    from {
+        opacity: 0;
+        transform: scale(0.94) translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
     }
 }

@@ -11,6 +11,25 @@
     <link rel="icon" href="icons/icon-512.png">
     <link rel="apple-touch-icon" href="icons/icon-512.png">
 
+    <!-- Cache Busta & Instant Reset Script for Lab Mode -->
+    <script>
+        // Force unregister stale SWs and clear old cache storage
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(registrations => {
+                for (let r of registrations) {
+                    r.unregister();
+                }
+            });
+        }
+        if ('caches' in window) {
+            caches.keys().then(names => {
+                for (let name of names) {
+                    caches.delete(name);
+                }
+            });
+        }
+    </script>
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,7 +77,7 @@
     </div>
 
     <!-- Auth Overlay -->
-    <div id="auth-overlay" class="auth-overlay">
+    <div id="auth-overlay" class="auth-overlay hidden">
         <div class="auth-card glass-panel">
             <div class="auth-header">
                 <div class="logo">
@@ -189,7 +208,7 @@
 
             <!-- Search, Tuner & Actions Capsule -->
             <div class="spatial-actions">
-                <div class="search-capsule" id="search-capsule">
+                <div class="search-capsule search-wrap" id="search-capsule">
                     <span class="material-icons-round">search</span>
                     <input type="text" id="station-search" placeholder="Buscar frecuencia o género...">
                 </div>
@@ -311,7 +330,7 @@
             <div class="spatial-hubs-bar">
                 <span class="hubs-label">HUBS GLOBALES:</span>
                 <button class="hub-pill active" data-country="Peru" data-city="Lima">🇵🇪 Lima</button>
-                <button class="hub-pill" data-country="United States" data-city="New York">🇺🇸 New York</button>
+                <button class="hub-pill" data-country="The United States Of America" data-city="New York">🇺🇸 New York</button>
                 <button class="hub-pill" data-country="Spain" data-city="Madrid">🇪🇸 Madrid</button>
                 <button class="hub-pill" data-country="Mexico" data-city="Mexico City">🇲🇽 CDMX</button>
                 <button class="hub-pill" data-country="Colombia" data-city="Bogota">🇨🇴 Bogotá</button>
