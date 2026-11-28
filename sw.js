@@ -1,4 +1,4 @@
-const CACHE_NAME = 'georadio-v26-no-duplicate-frequency-and-accurate-city-filter';
+const CACHE_NAME = 'georadio-v27-official-antenna-logo';
 const ASSETS = [
     './',
     './index.html',
