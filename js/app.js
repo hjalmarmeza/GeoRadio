@@ -837,6 +837,14 @@ function playNextStation() {
     playStation(state.stations[nextIndex]);
 }
 
+// MediaSession Background Lock-Screen Track Handlers
+if ('mediaSession' in navigator) {
+    try {
+        navigator.mediaSession.setActionHandler('previoustrack', () => playPreviousStation());
+        navigator.mediaSession.setActionHandler('nexttrack', () => playNextStation());
+    } catch (_) {}
+}
+
 // --- Apple Music Intelligent Hybrid Genre Section (Strip or Grid) ---
 function setupGenreToggle() {
     const btnToggle = document.getElementById('btn-toggle-genres');
