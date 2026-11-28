@@ -992,7 +992,14 @@ async function loadStations(country, city) {
 
     // Update Header Location Chip
     const locChip = document.getElementById('current-location-chip');
-    if (locChip) locChip.textContent = `${city.toUpperCase()}, ${country.toUpperCase()}`;
+    if (locChip) {
+        const displayLoc = city ? city.toUpperCase() : country.toUpperCase();
+        locChip.textContent = displayLoc;
+        const btnTuner = document.getElementById('btn-tuner-toggle');
+        if (btnTuner) {
+            btnTuner.setAttribute('title', `${city ? city + ', ' : ''}${country} (Toca para sintonizar el mundo)`);
+        }
+    }
 
     showLoader(true);
 

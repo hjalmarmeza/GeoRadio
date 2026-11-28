@@ -59,8 +59,8 @@
 html {
     width: 100%;
     max-width: 100vw;
-    overflow-x: hidden !important;
-    overscroll-behavior: none;
+    overflow-x: clip !important;
+    overscroll-behavior-x: none;
 }
 
 body {
@@ -74,8 +74,8 @@ body {
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
-    overflow-x: hidden !important;
-    overscroll-behavior: none;
+    overflow-x: clip !important;
+    overscroll-behavior-x: none;
     -webkit-font-smoothing: antialiased;
     position: relative;
 }
@@ -310,6 +310,18 @@ body {
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s;
+    max-width: 220px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.tuner-badge-label {
+    display: inline-block;
+    max-width: 140px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
 }
 
 .btn-tuner-toggle:hover {
@@ -320,12 +332,14 @@ body {
 .btn-tuner-toggle .material-icons-round {
     font-size: 1rem;
     color: var(--ambient-2);
+    flex-shrink: 0;
 }
 
 .btn-tuner-toggle .tuner-caret {
     font-size: 1.15rem;
     opacity: 0.6;
     margin-left: 1px;
+    flex-shrink: 0;
 }
 
 .btn-spatial-icon {
@@ -2263,15 +2277,17 @@ body {
         width: 100%;
         max-width: 100vw;
         box-sizing: border-box;
+        overflow: hidden !important;
     }
 
     .spatial-pill-nav {
-        padding: 6px 12px;
+        padding: 6px 10px;
         width: 100%;
         max-width: 100%;
         box-sizing: border-box;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
+        overflow: hidden;
     }
 
     /* Hide desktop-only controls on mobile header to prevent horizontal overflow */
@@ -2288,11 +2304,12 @@ body {
     .spatial-brand {
         flex-shrink: 0;
         gap: 6px;
+        min-width: 0;
     }
 
     .spatial-brand-name {
-        font-size: 0.85rem;
-        letter-spacing: 0.05em;
+        font-size: 0.82rem;
+        letter-spacing: 0.04em;
     }
 
     .badge-spatial {
@@ -2301,13 +2318,31 @@ body {
     }
 
     .spatial-actions {
-        flex-shrink: 0;
+        flex-shrink: 1 !important;
+        min-width: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        overflow: hidden !important;
     }
 
     .btn-tuner,
     .btn-tuner-toggle {
-        padding: 5px 10px !important;
-        font-size: 0.72rem !important;
+        padding: 4px 8px !important;
+        font-size: 0.70rem !important;
+        max-width: 155px !important;
+        min-width: 0 !important;
+        flex-shrink: 1 !important;
+        overflow: hidden !important;
+    }
+
+    .tuner-badge-label {
+        display: inline-block !important;
+        max-width: 85px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        vertical-align: middle !important;
     }
 
     .spatial-stage-wrapper {
@@ -2317,11 +2352,41 @@ body {
         width: 100% !important;
         max-width: 100vw !important;
         box-sizing: border-box;
-        overflow-x: hidden !important;
+        overflow-x: clip !important;
+    }
+
+    .spatial-viewport {
+        overflow-x: clip !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
     }
 
     .editorial-section {
         margin-bottom: 1.25rem !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        overflow-x: clip !important;
+    }
+
+    .editorial-section-header {
+        padding: 0 4px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .section-title-wrap {
+        padding-left: 4px !important;
+    }
+
+    .dial-horizontal-shelf {
+        margin: 0 !important;
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
     }
 
     .station-spotlight {
