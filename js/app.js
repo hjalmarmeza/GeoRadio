@@ -3,15 +3,6 @@ import { RadioPlayer } from './audio.js';
 import { Storage } from './storage.js';
 import { Auth } from './auth.js';
 
-// --- SERVICE WORKER REGISTRATION ---
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js')
-            .then(reg => console.log('SW Registered', reg))
-            .catch(err => console.log('SW Failed', err));
-    });
-}
-
 // --- MAINTENANCE & ADMIN LOGIC ---
 const maint = {
     overlay: document.getElementById('maintenance-overlay'),

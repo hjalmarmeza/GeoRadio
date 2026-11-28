@@ -51,8 +51,8 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="css/style.css?v=v30-apple-touch-instant-start">
-    <link rel="stylesheet" href="css/premium.css?v=v30-apple-touch-instant-start">
+    <link rel="stylesheet" href="css/style.css?v=v31-stable-no-reload-loop">
+    <link rel="stylesheet" href="css/premium.css?v=v31-stable-no-reload-loop">
 
     <!-- Leaflet (Maps) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -589,33 +589,14 @@
     </div>
 
     <!-- Scripts -->
-    <script type="module" src="js/app.js?v=v30-apple-touch-instant-start"></script>
+    <script type="module" src="js/app.js?v=v31-stable-no-reload-loop"></script>
     <script>
-        // --- FORCE REFRESH SERVICE WORKER MECHANISM ---
+        // --- SAFE SERVICE WORKER REGISTRATION (NO RELOAD LOOPS) ---
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js')
-                    .then(reg => {
-                        console.log('SW Registered', reg);
-                        reg.onupdatefound = () => {
-                            const newWorker = reg.installing;
-                            newWorker.onstatechange = () => {
-                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                    console.log('New version detected! Forcing refresh...');
-                                    window.location.reload();
-                                }
-                            };
-                        };
-                    });
-            });
-
-            // Handle controller change
-            let refreshing = false;
-            navigator.serviceWorker.addEventListener('controllerchange', () => {
-                if (!refreshing) {
-                    window.location.reload();
-                    refreshing = true;
-                }
+                    .then(reg => console.log('SW Registered', reg.scope))
+                    .catch(err => console.log('SW Failed', err));
             });
         }
     </script>
