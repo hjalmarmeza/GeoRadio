@@ -40,16 +40,25 @@ export const Auth = {
             }, 480);
         };
 
+        const handleDismiss = (e) => {
+            if (e) {
+                try { e.preventDefault(); e.stopPropagation(); } catch (_) {}
+            }
+            dismissPortal();
+        };
+
         if (btnEnter) {
-            btnEnter.addEventListener('click', (e) => {
-                e.stopPropagation();
-                dismissPortal();
-            });
+            btnEnter.addEventListener('click', handleDismiss);
+            btnEnter.addEventListener('touchend', handleDismiss);
+            btnEnter.addEventListener('pointerup', handleDismiss);
         }
 
         if (portal) {
-            portal.addEventListener('click', () => {
-                dismissPortal();
+            portal.addEventListener('click', handleDismiss);
+            portal.addEventListener('touchend', (e) => {
+                if (e.target === portal || e.target.closest('.welcome-stage')) {
+                    handleDismiss(e);
+                }
             });
         }
 

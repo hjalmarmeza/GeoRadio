@@ -11,23 +11,33 @@
     <link rel="icon" href="icons/icon-512.png">
     <link rel="apple-touch-icon" href="icons/icon-512.png">
 
-    <!-- Cache Busta & Instant Reset Script for Lab Mode -->
+    <!-- Immediate Zero-Latency Portal Dismissal Script -->
     <script>
-        // Force unregister stale SWs and clear old cache storage
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.getRegistrations().then(registrations => {
-                for (let r of registrations) {
-                    r.unregister();
+        window.dismissWelcomePortal = function(e) {
+            if (e) {
+                try { e.preventDefault(); e.stopPropagation(); } catch (_) {}
+            }
+            var portal = document.getElementById('welcome-portal');
+            if (portal) {
+                if (portal.classList.contains('portal-dismiss')) return;
+                portal.classList.add('portal-dismiss');
+                try { sessionStorage.setItem('georadio_portal_dismissed', '1'); } catch (_) {}
+                try { localStorage.setItem('georadio_started', '1'); } catch (_) {}
+                if ('vibrate' in navigator) {
+                    try { navigator.vibrate(12); } catch (_) {}
                 }
-            });
-        }
-        if ('caches' in window) {
-            caches.keys().then(names => {
-                for (let name of names) {
-                    caches.delete(name);
-                }
-            });
-        }
+                setTimeout(function() {
+                    portal.style.display = 'none';
+                }, 400);
+            }
+        };
+
+        // If previously dismissed in this session, auto-hide immediately on parse
+        try {
+            if (sessionStorage.getItem('georadio_portal_dismissed') === '1') {
+                document.write('<style>#welcome-portal { display: none !important; }</style>');
+            }
+        } catch (_) {}
     </script>
 
     <!-- Fonts -->
@@ -41,8 +51,8 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="css/style.css?v=v29-apple-ultra-premium-start">
-    <link rel="stylesheet" href="css/premium.css?v=v29-apple-ultra-premium-start">
+    <link rel="stylesheet" href="css/style.css?v=v30-apple-touch-instant-start">
+    <link rel="stylesheet" href="css/premium.css?v=v30-apple-touch-instant-start">
 
     <!-- Leaflet (Maps) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -78,11 +88,11 @@
 
     <!-- Auth Overlay -->
     <!-- Apple Ultra-Premium Welcome Portal (Minimal, Breathing & Pure Luxury) -->
-    <div id="welcome-portal" class="welcome-portal">
+    <div id="welcome-portal" class="welcome-portal" onclick="dismissWelcomePortal(event)" ontouchend="dismissWelcomePortal(event)">
         <div class="welcome-stage">
             <div class="welcome-emblem-wrap">
                 <div class="welcome-halo"></div>
-                <img src="icons/icon-192.png" alt="GeoRadio" class="welcome-emblem">
+                <img src="icons/icon-192.png" alt="GeoRadio" class="welcome-emblem" loading="eager" onerror="this.onerror=null;this.src='icons/icon-512.png';">
             </div>
 
             <div class="welcome-header">
@@ -90,7 +100,7 @@
                 <p class="welcome-lead">Frecuencias del mundo en directo</p>
             </div>
 
-            <button type="button" id="btn-enter-app" class="btn-welcome-enter">
+            <button type="button" id="btn-enter-app" class="btn-welcome-enter" onclick="dismissWelcomePortal(event)" ontouchend="dismissWelcomePortal(event)">
                 <span>Comenzar</span>
                 <span class="material-icons-round">arrow_forward</span>
             </button>
@@ -579,7 +589,7 @@
     </div>
 
     <!-- Scripts -->
-    <script type="module" src="js/app.js?v=v29-apple-ultra-premium-start"></script>
+    <script type="module" src="js/app.js?v=v30-apple-touch-instant-start"></script>
     <script>
         // --- FORCE REFRESH SERVICE WORKER MECHANISM ---
         if ('serviceWorker' in navigator) {

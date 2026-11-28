@@ -1,4 +1,4 @@
-const CACHE_NAME = 'georadio-v29-apple-ultra-premium-start';
+const CACHE_NAME = 'georadio-v30-apple-touch-instant-start';
 const ASSETS = [
     './',
     './index.html',
