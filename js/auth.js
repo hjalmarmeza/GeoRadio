@@ -14,7 +14,6 @@ export const Auth = {
 
         const portal = document.getElementById('welcome-portal');
         const btnEnter = document.getElementById('btn-enter-app');
-        const card = document.getElementById('welcome-card');
 
         // Check if user already dismissed portal during this active session
         const isDismissed = sessionStorage.getItem('georadio_portal_dismissed') === '1';
@@ -38,7 +37,7 @@ export const Auth = {
 
             setTimeout(() => {
                 portal.style.display = 'none';
-            }, 450);
+            }, 480);
         };
 
         if (btnEnter) {
@@ -48,8 +47,8 @@ export const Auth = {
             });
         }
 
-        if (card) {
-            card.addEventListener('click', () => {
+        if (portal) {
+            portal.addEventListener('click', () => {
                 dismissPortal();
             });
         }

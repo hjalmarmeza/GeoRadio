@@ -1,4 +1,4 @@
-const CACHE_NAME = 'georadio-v28-spatial-welcome-portal';
+const CACHE_NAME = 'georadio-v29-apple-ultra-premium-start';
 const ASSETS = [
     './',
     './index.html',
