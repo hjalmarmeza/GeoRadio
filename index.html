@@ -41,8 +41,8 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="css/style.css?v=v12-apple">
-    <link rel="stylesheet" href="css/premium.css?v=v8-apple">
+    <link rel="stylesheet" href="css/style.css?v=v13-editorial">
+    <link rel="stylesheet" href="css/premium.css?v=v9-editorial">
 
     <!-- Leaflet (Maps) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -354,77 +354,135 @@
                     </div>
                 </section>
 
-                <!-- Genre Mood Quick Chips (Refined Typographic Hi-Fi Style) -->
-                <div class="genre-chips-bar" id="genre-chips-bar">
-                    <button class="genre-chip active" data-genre="">
-                        <span class="material-icons-round chip-icon">tune</span>
-                        <span>TODAS</span>
-                    </button>
-                    <button class="genre-chip" data-genre="salsa">
-                        <span class="material-icons-round chip-icon">music_note</span>
-                        <span>SALSA & TROPICAL</span>
-                    </button>
-                    <button class="genre-chip" data-genre="rock">
-                        <span class="material-icons-round chip-icon">electric_bolt</span>
-                        <span>ROCK & CLÁSICOS</span>
-                    </button>
-                    <button class="genre-chip" data-genre="balada">
-                        <span class="material-icons-round chip-icon">favorite</span>
-                        <span>ROMÁNTICA & BALADAS</span>
-                    </button>
-                    <button class="genre-chip" data-genre="pop">
-                        <span class="material-icons-round chip-icon">auto_awesome</span>
-                        <span>POP & HITS</span>
-                    </button>
-                    <button class="genre-chip" data-genre="noticias">
-                        <span class="material-icons-round chip-icon">public</span>
-                        <span>NOTICIAS & DIÁLOGO</span>
-                    </button>
-                    <button class="genre-chip" data-genre="cumbia">
-                        <span class="material-icons-round chip-icon">speaker</span>
-                        <span>CUMBIA & RITMO</span>
-                    </button>
-                    <button class="genre-chip" data-genre="80s">
-                        <span class="material-icons-round chip-icon">album</span>
-                        <span>RETRO 80s & 90s</span>
-                    </button>
-                </div>
+                <!-- DIAL FM EN DIRECTO (Apple Music Frequency Zapping Shelf) -->
+                <section class="editorial-section" id="section-dial">
+                    <div class="editorial-section-header">
+                        <div class="section-title-wrap">
+                            <h2 class="editorial-title">Dial en Directo</h2>
+                            <span class="editorial-subtitle">Frecuencias sintonizadas en vivo</span>
+                        </div>
+                        <div class="dial-shelf-hint">
+                            <span class="material-icons-round">swap_horiz</span>
+                            <span>Desliza</span>
+                        </div>
+                    </div>
+                    <div class="dial-horizontal-shelf" id="dial-horizontal-shelf">
+                        <!-- Populated dynamically via JS with real FM stations ordered by frequency -->
+                    </div>
+                </section>
 
-                <!-- Apple-Style Section Header -->
-                <div class="section-title-row">
-                    <div class="section-title-header">
-                        <h2 id="grid-title">Emisoras</h2>
+                <!-- EXPLORAR POR GÉNERO (Apple Music Visual Mood Tiles) -->
+                <section class="editorial-section" id="section-genres">
+                    <div class="editorial-section-header">
+                        <div class="section-title-wrap">
+                            <h2 class="editorial-title">Explorar por Género</h2>
+                            <span class="editorial-subtitle">Música y programas según tu momento</span>
+                        </div>
+                    </div>
+                    <div class="apple-genre-tiles" id="apple-genre-tiles">
+                        <button class="genre-tile tile-all active" data-genre="">
+                            <div class="genre-tile-content">
+                                <span class="material-icons-round genre-tile-icon">tune</span>
+                                <span class="genre-tile-name">Todas las Radios</span>
+                                <span class="genre-tile-desc">Frecuencias completas</span>
+                            </div>
+                            <div class="genre-tile-badge" id="genre-badge-all">100</div>
+                        </button>
+                        <button class="genre-tile tile-salsa" data-genre="salsa">
+                            <div class="genre-tile-content">
+                                <span class="material-icons-round genre-tile-icon">music_note</span>
+                                <span class="genre-tile-name">Salsa & Tropical</span>
+                                <span class="genre-tile-desc">Ritmo y sabor latino</span>
+                            </div>
+                        </button>
+                        <button class="genre-tile tile-rock" data-genre="rock">
+                            <div class="genre-tile-content">
+                                <span class="material-icons-round genre-tile-icon">electric_bolt</span>
+                                <span class="genre-tile-name">Rock & Clásicos</span>
+                                <span class="genre-tile-desc">80s, 90s y leyendas</span>
+                            </div>
+                        </button>
+                        <button class="genre-tile tile-balada" data-genre="balada">
+                            <div class="genre-tile-content">
+                                <span class="material-icons-round genre-tile-icon">favorite</span>
+                                <span class="genre-tile-name">Romántica & Baladas</span>
+                                <span class="genre-tile-desc">Canciones del recuerdo</span>
+                            </div>
+                        </button>
+                        <button class="genre-tile tile-noticias" data-genre="noticias">
+                            <div class="genre-tile-content">
+                                <span class="material-icons-round genre-tile-icon">mic</span>
+                                <span class="genre-tile-name">Noticias & Diálogo</span>
+                                <span class="genre-tile-desc">Información al instante</span>
+                            </div>
+                        </button>
+                        <button class="genre-tile tile-pop" data-genre="pop">
+                            <div class="genre-tile-content">
+                                <span class="material-icons-round genre-tile-icon">auto_awesome</span>
+                                <span class="genre-tile-name">Pop & Hits</span>
+                                <span class="genre-tile-desc">Tendencias actuales</span>
+                            </div>
+                        </button>
+                        <button class="genre-tile tile-cumbia" data-genre="cumbia">
+                            <div class="genre-tile-content">
+                                <span class="material-icons-round genre-tile-icon">speaker</span>
+                                <span class="genre-tile-name">Cumbia & Fiesta</span>
+                                <span class="genre-tile-desc">Éxitos para celebrar</span>
+                            </div>
+                        </button>
+                        <button class="genre-tile tile-80s" data-genre="80s">
+                            <div class="genre-tile-content">
+                                <span class="material-icons-round genre-tile-icon">album</span>
+                                <span class="genre-tile-name">Retro 80s & 90s</span>
+                                <span class="genre-tile-desc">Grandes épocas doradas</span>
+                            </div>
+                        </button>
+                    </div>
+                </section>
 
-                        <!-- Apple-Style Segmented View Switcher (Icons Only: Grid vs List) -->
-                        <div class="view-mode-toggle" id="view-mode-toggle">
-                            <button class="btn-view-mode active" id="btn-view-grid" title="Vista Cuadrícula">
-                                <span class="material-icons-round">grid_view</span>
-                            </button>
-                            <button class="btn-view-mode" id="btn-view-list" title="Vista Lista">
-                                <span class="material-icons-round">view_stream</span>
+                <!-- TODAS LAS SEÑALES (Apple Inset List & Grid) -->
+                <section class="editorial-section" id="section-stations">
+                    <div class="section-title-row">
+                        <div class="section-title-header">
+                            <div class="title-heading-wrap">
+                                <h2 id="grid-title">Todas las Emisoras</h2>
+                                <span class="station-count-pill" id="station-count-pill">100 frecuencias</span>
+                            </div>
+
+                            <!-- Header Controls: Discreet Search Toggle & Segmented View Switcher -->
+                            <div class="header-action-controls">
+                                <button class="btn-search-reveal" id="btn-search-reveal" title="Buscar emisora">
+                                    <span class="material-icons-round">search</span>
+                                </button>
+                                <div class="view-mode-toggle" id="view-mode-toggle">
+                                    <button class="btn-view-mode active" id="btn-view-grid" title="Vista Cuadrícula">
+                                        <span class="material-icons-round">grid_view</span>
+                                    </button>
+                                    <button class="btn-view-mode" id="btn-view-list" title="Vista Lista">
+                                        <span class="material-icons-round">view_stream</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Collapsible Apple Search Capsule (Hidden until tapped) -->
+                        <div class="apple-search-capsule hidden" id="apple-search-capsule">
+                            <span class="material-icons-round search-icon">search</span>
+                            <input type="text" id="quick-search-input" placeholder="Buscar emisora o frecuencia..." autocomplete="off">
+                            <button class="btn-search-clear hidden" id="btn-search-clear" title="Limpiar">
+                                <span class="material-icons-round">cancel</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Apple iOS Standard Search Capsule -->
-                    <div class="apple-search-capsule" id="apple-search-capsule">
-                        <span class="material-icons-round search-icon">search</span>
-                        <input type="text" id="quick-search-input" placeholder="Buscar emisora o frecuencia..." autocomplete="off">
-                        <button class="btn-search-clear hidden" id="btn-search-clear" title="Limpiar">
-                            <span class="material-icons-round">cancel</span>
-                        </button>
+                    <div class="stations-grid" id="stations-grid">
+                        <!-- Cards inject via JS -->
                     </div>
-
-                    <span class="grid-subtitle" id="grid-subtitle">Señales transmitiendo en vivo con audio digital sin pérdidas</span>
-                </div>
-
-                <div class="stations-grid" id="stations-grid">
-                    <!-- Cards inject via JS -->
-                </div>
-                <div id="empty-state" class="empty-state hidden">
-                    <span class="material-icons-round">sensors_off</span>
-                    <p>No se encontraron señales en esta zona.</p>
-                </div>
+                    <div id="empty-state" class="empty-state hidden">
+                        <span class="material-icons-round">sensors_off</span>
+                        <p>No se encontraron señales en esta zona.</p>
+                    </div>
+                </section>
             </div>
 
             <!-- TABS CONTENT: FAVORITES -->
@@ -551,7 +609,7 @@
     </div>
 
     <!-- Scripts -->
-    <script type="module" src="js/app.js?v=v12-apple"></script>
+    <script type="module" src="js/app.js?v=v13-editorial"></script>
     <script>
         // --- FORCE REFRESH SERVICE WORKER MECHANISM ---
         if ('serviceWorker' in navigator) {

@@ -732,6 +732,337 @@ body {
 }
 
 /* ==========================================================================
+   APPLE MUSIC EDITORIAL SECTIONS (DIAL & MOOD TILES)
+   ========================================================================== */
+.editorial-section {
+    width: 100%;
+    margin-bottom: 2rem;
+    box-sizing: border-box;
+}
+
+.editorial-section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 0.85rem;
+    padding: 0 2px;
+}
+
+.section-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.editorial-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+    margin: 0;
+}
+
+.editorial-subtitle {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.dial-shelf-hint {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.dial-shelf-hint .material-icons-round {
+    font-size: 0.95rem;
+    color: var(--apple-blue, #38bdf8);
+}
+
+/* --- DIAL HORIZONTAL SHELF --- */
+.dial-horizontal-shelf {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 6px 2px 14px 2px;
+    margin: 0 -0.5rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+
+.dial-horizontal-shelf::-webkit-scrollbar {
+    display: none;
+}
+
+.dial-station-card {
+    flex: 0 0 135px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 0.5px solid rgba(255, 255, 255, 0.09);
+    border-radius: 20px;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    box-sizing: border-box;
+    position: relative;
+    transition: transform 0.22s var(--ease-spring), background 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.dial-station-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateY(-3px);
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+.dial-station-card:active {
+    transform: scale(0.95);
+}
+
+.dial-station-card.playing {
+    border-color: var(--apple-blue, #38bdf8);
+    background: rgba(56, 189, 248, 0.08);
+    box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.dial-freq-pill {
+    background: rgba(255, 255, 255, 0.09);
+    border: 0.5px solid rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    white-space: nowrap;
+}
+
+.dial-station-card.playing .dial-freq-pill {
+    background: var(--apple-blue, #38bdf8);
+    color: #09090b;
+    border-color: transparent;
+}
+
+.dial-art-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(14, 14, 20, 0.85);
+    border: 0.5px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    margin-bottom: 8px;
+    overflow: hidden;
+}
+
+.dial-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.dial-name {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+}
+
+.dial-genre {
+    font-size: 0.62rem;
+    color: var(--text-dim);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+}
+
+/* --- APPLE MUSIC VISUAL GENRE TILES --- */
+.apple-genre-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .apple-genre-tiles {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+}
+
+.genre-tile {
+    position: relative;
+    border-radius: 20px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 96px;
+    text-align: left;
+    cursor: pointer;
+    border: 0.5px solid rgba(255, 255, 255, 0.1);
+    box-sizing: border-box;
+    overflow: hidden;
+    transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease, border-color 0.2s ease;
+}
+
+.genre-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+.genre-tile:active {
+    transform: scale(0.96);
+}
+
+.genre-tile.active {
+    border-color: #ffffff !important;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.4), 0 12px 28px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Genre Tile Themes with Apple Vibrancy */
+.tile-all {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+}
+.tile-salsa {
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.35) 0%, rgba(249, 115, 22, 0.2) 100%);
+    border-color: rgba(244, 63, 94, 0.25);
+}
+.tile-rock {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.35) 0%, rgba(168, 85, 247, 0.2) 100%);
+    border-color: rgba(99, 102, 241, 0.25);
+}
+.tile-balada {
+    background: linear-gradient(135deg, rgba(236, 72, 153, 0.35) 0%, rgba(190, 24, 93, 0.2) 100%);
+    border-color: rgba(236, 72, 153, 0.25);
+}
+.tile-noticias {
+    background: linear-gradient(135deg, rgba(5, 150, 105, 0.35) 0%, rgba(13, 148, 136, 0.2) 100%);
+    border-color: rgba(5, 150, 105, 0.25);
+}
+.tile-pop {
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.35) 0%, rgba(59, 130, 246, 0.2) 100%);
+    border-color: rgba(6, 182, 212, 0.25);
+}
+.tile-cumbia {
+    background: linear-gradient(135deg, rgba(234, 179, 8, 0.35) 0%, rgba(249, 115, 22, 0.2) 100%);
+    border-color: rgba(234, 179, 8, 0.25);
+}
+.tile-80s {
+    background: linear-gradient(135deg, rgba(217, 119, 6, 0.35) 0%, rgba(180, 83, 9, 0.2) 100%);
+    border-color: rgba(217, 119, 6, 0.25);
+}
+
+.genre-tile-content {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    z-index: 2;
+}
+
+.genre-tile-icon {
+    font-size: 1.4rem;
+    color: #ffffff;
+    margin-bottom: 6px;
+    opacity: 0.9;
+}
+
+.genre-tile-name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.genre-tile-desc {
+    font-size: 0.65rem;
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 500;
+}
+
+.genre-tile-badge {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    font-size: 0.6rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+}
+
+/* --- SECTION HEADER WITH DISCREET SEARCH TRIGGER --- */
+.header-action-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.btn-search-reveal {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 0.5px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s var(--ease-spring);
+    padding: 0;
+}
+
+.btn-search-reveal:hover,
+.btn-search-reveal.active {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.btn-search-reveal .material-icons-round {
+    font-size: 1.05rem;
+}
+
+.station-count-pill {
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.05);
+    border: 0.5px solid rgba(255, 255, 255, 0.08);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 8px;
+}
+
+/* ==========================================================================
    APPLE-STYLE SECTION HEADER & SEGMENTED VIEW SWITCHER
    ========================================================================== */
 .section-title-row {

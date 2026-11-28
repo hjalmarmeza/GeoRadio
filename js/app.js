@@ -302,8 +302,10 @@ function triggerHaptic(type = 'light') {
     } catch (e) { }
 }
 
-// --- Quick Instant Search Engine (Apple Search Capsule) ---
+// --- Quick Instant Search Engine (Collapsible Apple Capsule) ---
 function setupQuickSearch() {
+    const btnReveal = document.getElementById('btn-search-reveal');
+    const capsule = document.getElementById('apple-search-capsule');
     const input = document.getElementById('quick-search-input');
     const btnClear = document.getElementById('btn-search-clear');
     if (!input) return;
@@ -318,7 +320,8 @@ function setupQuickSearch() {
                 ? state.stations.filter(s => normalizeText(s.name).includes(term) || normalizeText(s.tags).includes(term))
                 : state.stations;
             renderStationsList(el.stationsGrid, filtered);
-            if (el.totalStations) el.totalStations.textContent = filtered.length;
+            const countPill = document.getElementById('station-count-pill');
+            if (countPill) countPill.textContent = `${filtered.length} frecuencias`;
         } else if (state.currentView === 'favorites') {
             const favs = Storage.getFavoriteStations();
             const filtered = term
@@ -333,6 +336,21 @@ function setupQuickSearch() {
             renderStationsList(el.trendsGrid, filtered);
         }
     };
+
+    if (btnReveal && capsule) {
+        btnReveal.addEventListener('click', () => {
+            triggerHaptic('light');
+            const isHidden = capsule.classList.toggle('hidden');
+            btnReveal.classList.toggle('active', !isHidden);
+            if (!isHidden) {
+                input.focus();
+            } else {
+                input.value = '';
+                if (btnClear) btnClear.classList.add('hidden');
+                performSearch('');
+            }
+        });
+    }
 
     input.addEventListener('input', (e) => {
         const val = e.target.value.trim();
@@ -361,6 +379,73 @@ function setupQuickSearch() {
             }
         });
     }
+}
+
+// --- Apple Music Dial FM Horizontal Shelf ---
+function renderDialShelf(stations) {
+    const container = document.getElementById('dial-horizontal-shelf');
+    if (!container || !stations || stations.length === 0) return;
+
+    // Filter and sort by numerical FM frequency
+    const dialStations = stations.map(s => {
+        const freqStr = extractFrequency(s.name);
+        const match = freqStr.match(/(\d{2,3}(?:\.\d)?)/);
+        const mhz = match ? parseFloat(match[1]) : 0;
+        return { station: s, freqStr, mhz };
+    }).filter(item => item.mhz >= 87 && item.mhz <= 108)
+      .sort((a, b) => a.mhz - b.mhz);
+
+    // Deduplicate by frequency (take one prominent station per frequency)
+    const seen = new Set();
+    const uniqueStations = [];
+    for (const item of dialStations) {
+        const key = item.mhz.toFixed(1);
+        if (!seen.has(key)) {
+            seen.add(key);
+            uniqueStations.push(item);
+        }
+    }
+
+    // If no stations have frequencies in name, fallback to first 12 stations
+    const displayList = uniqueStations.length >= 3 ? uniqueStations : stations.slice(0, 12).map((s, idx) => ({
+        station: s,
+        freqStr: `DIAL 0${idx + 1}`,
+        mhz: idx
+    }));
+
+    container.innerHTML = '';
+    displayList.forEach(({ station, freqStr }) => {
+        const isPlaying = state.currentStation && state.currentStation.stationuuid === station.stationuuid && player.isPlaying;
+        const card = document.createElement('div');
+        card.className = `dial-station-card ${isPlaying ? 'playing' : ''}`;
+        card.dataset.stationuuid = station.stationuuid;
+
+        const logoUrl = station.favicon || 'https://ui-avatars.com/api/?name=FM&background=181824&color=fff';
+        const genre = (station.tags || 'Variado').split(',')[0].trim().toUpperCase();
+
+        card.innerHTML = `
+            <div class="dial-freq-pill">${freqStr}</div>
+            <div class="dial-art-wrap">
+                <img src="${logoUrl}" class="dial-logo" alt="${station.name}" onerror="this.src='https://ui-avatars.com/api/?name=FM&background=181824&color=fff'">
+            </div>
+            <div class="dial-name" title="${station.name}">${station.name}</div>
+            <div class="dial-genre">${genre}</div>
+        `;
+
+        card.addEventListener('click', () => {
+            triggerHaptic('medium');
+            if (state.currentStation && state.currentStation.stationuuid === station.stationuuid) {
+                player.toggle();
+            } else {
+                player.playStation(station);
+            }
+            updateSpotlight(station);
+            document.querySelectorAll('.dial-station-card').forEach(c => c.classList.remove('playing'));
+            card.classList.add('playing');
+        });
+
+        container.appendChild(card);
+    });
 }
 
 // --- Spotlight Hero Gesture Engine (Pilar 2: Swipe Navigation) ---
@@ -525,8 +610,8 @@ function setupEventListeners() {
         }
     }
 
-    // Genre Quick Filter Chips
-    setupGenreChips();
+    // Apple Music Visual Genre Tiles
+    setupGenreTiles();
 
     // VisionOS Spatial Header Navigation & Mobile Navigation
     document.querySelectorAll('.spatial-view-btn, .sidebar-nav-item, .mobile-nav .nav-item').forEach(item => {
@@ -701,24 +786,33 @@ function playNextStation() {
     playStation(state.stations[nextIndex]);
 }
 
-// --- Genre Quick Filter Chips ---
-function setupGenreChips() {
-    const chips = document.querySelectorAll('.genre-chip');
-    chips.forEach(chip => {
-        chip.addEventListener('click', () => {
-            chips.forEach(c => c.classList.remove('active'));
-            chip.classList.add('active');
+// --- Apple Music Visual Genre Tiles ---
+function setupGenreTiles() {
+    const tiles = document.querySelectorAll('.genre-tile');
+    tiles.forEach(tile => {
+        tile.addEventListener('click', () => {
+            triggerHaptic('light');
+            tiles.forEach(t => t.classList.remove('active'));
+            tile.classList.add('active');
 
-            const genre = normalizeText(chip.dataset.genre || '');
-            updateAmbientColor(chip.dataset.genre || '');
+            const genre = normalizeText(tile.dataset.genre || '');
+            updateAmbientColor(tile.dataset.genre || '');
             filterByGenre(genre);
+
+            const titleEl = document.getElementById('grid-title');
+            if (titleEl) {
+                const name = tile.querySelector('.genre-tile-name')?.textContent;
+                titleEl.textContent = genre ? name : 'Todas las Emisoras';
+            }
         });
     });
 }
 
 function resetGenreChips() {
-    const chips = document.querySelectorAll('.genre-chip');
-    chips.forEach((c, idx) => c.classList.toggle('active', idx === 0));
+    const tiles = document.querySelectorAll('.genre-tile');
+    tiles.forEach((t, idx) => t.classList.toggle('active', idx === 0));
+    const titleEl = document.getElementById('grid-title');
+    if (titleEl) titleEl.textContent = 'Todas las Emisoras';
 }
 
 function filterByGenre(genre) {
@@ -726,7 +820,8 @@ function filterByGenre(genre) {
     
     if (!genre) {
         renderStationsList(el.stationsGrid, state.stations);
-        if (el.totalStations) el.totalStations.textContent = state.stations.length;
+        const countPill = document.getElementById('station-count-pill');
+        if (countPill) countPill.textContent = `${state.stations.length} frecuencias`;
         return;
     }
 
@@ -737,7 +832,8 @@ function filterByGenre(genre) {
     });
 
     renderStationsList(el.stationsGrid, filtered);
-    if (el.totalStations) el.totalStations.textContent = filtered.length;
+    const countPill = document.getElementById('station-count-pill');
+    if (countPill) countPill.textContent = `${filtered.length} frecuencias`;
 }
 
 // --- Reactive Ambient Color System ---
@@ -855,6 +951,13 @@ async function loadStations(country, city) {
     state.stations = stations;
 
     if (el.totalStations) el.totalStations.textContent = stations.length;
+    const countPill = document.getElementById('station-count-pill');
+    if (countPill) countPill.textContent = `${stations.length} frecuencias`;
+    const genreAllBadge = document.getElementById('genre-badge-all');
+    if (genreAllBadge) genreAllBadge.textContent = stations.length;
+
+    // Render Apple Music Dial FM Shelf
+    renderDialShelf(stations);
 
     // Pick top editorial featured station for spotlight banner
     if (stations && stations.length > 0) {
@@ -1285,6 +1388,11 @@ function setupPlayerCallbacks() {
                 const miniEq = c.querySelector('.card-mini-eq');
                 if (miniEq) miniEq.classList.toggle('active', isThis);
             });
+
+            // Update Dial FM shelf cards
+            document.querySelectorAll('.dial-station-card').forEach(dc => {
+                dc.classList.toggle('playing', dc.dataset.stationuuid === state.currentStation.stationuuid);
+            });
         }
     };
 
@@ -1298,6 +1406,8 @@ function setupPlayerCallbacks() {
 
         const spotSection = document.getElementById('station-spotlight');
         if (spotSection) spotSection.classList.remove('playing');
+
+        document.querySelectorAll('.dial-station-card').forEach(dc => dc.classList.remove('playing'));
 
         if (state.currentStation) {
             updateSpotlight(state.currentStation);
