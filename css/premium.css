@@ -625,7 +625,7 @@ body {
 }
 
 /* ==========================================================================
-   GENRE MOOD QUICK CHIPS
+   GENRE MOOD QUICK CHIPS (TYPOGRAPHIC HI-FI STYLE)
    ========================================================================== */
 .genre-chips-bar {
     display: flex;
@@ -648,12 +648,22 @@ body {
     border: 1px solid var(--glass-border-subtle);
     color: var(--text-muted);
     border-radius: 999px;
-    padding: 8px 16px;
-    font-size: 0.78rem;
-    font-weight: 600;
+    padding: 7px 15px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
     white-space: nowrap;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
     transition: all 0.2s var(--ease-spring);
+}
+
+.genre-chip .chip-icon {
+    font-size: 0.95rem;
+    opacity: 0.65;
+    transition: opacity 0.2s, transform 0.2s;
 }
 
 .genre-chip:hover {
@@ -662,23 +672,44 @@ body {
     border-color: var(--glass-border-highlight);
 }
 
+.genre-chip:hover .chip-icon {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
 .genre-chip.active {
     background: #ffffff;
     color: #09090b;
     font-weight: 800;
     border-color: #ffffff;
-    box-shadow: 0 4px 16px rgba(255, 255, 255, 0.25);
+    box-shadow: 0 4px 18px rgba(255, 255, 255, 0.28);
 }
 
+.genre-chip.active .chip-icon {
+    opacity: 1;
+    color: #09090b;
+}
+
+/* ==========================================================================
+   SECTION TITLE ROW & VIEW MODE TOGGLE (OPTION C)
+   ========================================================================== */
 .section-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 1.15rem;
+}
+
+.title-meta-group {
     display: flex;
     align-items: baseline;
     gap: 12px;
-    margin-bottom: 1rem;
+    flex-wrap: wrap;
 }
 
 .section-title-row h2 {
-    font-size: 1.45rem;
+    font-size: 1.38rem;
     font-weight: 800;
     letter-spacing: -0.02em;
     color: #ffffff;
@@ -690,19 +721,59 @@ body {
 }
 
 .grid-subtitle {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--text-dim);
 }
 
+/* View Mode Switcher Capsule */
+.view-mode-toggle {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}
+
+.btn-view-mode {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.2s var(--ease-spring);
+}
+
+.btn-view-mode:hover {
+    color: #ffffff;
+}
+
+.btn-view-mode.active {
+    background: #ffffff;
+    color: #09090b;
+    box-shadow: 0 2px 10px rgba(255, 255, 255, 0.25);
+}
+
+.btn-view-mode .material-icons-round {
+    font-size: 0.95rem;
+}
+
 /* ==========================================================================
-   SPATIAL STATIONS GRID & CARDS
-   ========================================================================== */
-/* ==========================================================================
-   SPATIAL STATIONS GRID & PREMIUM WIDGETS
+   SPATIAL STATIONS GRID & PREMIUM WIDGETS (OPTION A & C)
    ========================================================================== */
 .stations-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
     gap: 1.25rem;
     padding-bottom: 2rem;
 }
@@ -743,6 +814,20 @@ body {
     justify-content: space-between;
     margin-bottom: 10px;
     width: 100%;
+}
+
+.card-telemetry {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.card-index-badge {
+    font-family: 'SF Mono', Monaco, Consolas, monospace;
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: var(--text-dim);
+    opacity: 0.6;
 }
 
 .card-status-pill {
@@ -812,7 +897,7 @@ body {
     font-size: 0.95rem;
 }
 
-/* Card Artwork Canvas (100% UNZOOMED & CRISP LOGOS) */
+/* Card Artwork Canvas (Standardized Vinyl Cartridge Framing) */
 .card-art-box {
     width: 100%;
     margin-bottom: 12px;
@@ -821,16 +906,26 @@ body {
 .card-art-canvas {
     position: relative;
     width: 100%;
-    height: 112px;
+    height: 114px;
     border-radius: 14px;
-    background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.05) 0%, rgba(10, 10, 16, 0.9) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+    background: linear-gradient(180deg, rgba(22, 22, 34, 0.9) 0%, rgba(10, 10, 16, 0.95) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 12px 14px;
     overflow: hidden;
+}
+
+.card-art-canvas::before {
+    content: '';
+    position: absolute;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.06) 0%, transparent 70%);
+    pointer-events: none;
 }
 
 .station-card.playing .card-art-canvas {
@@ -842,8 +937,9 @@ body {
     height: 100%;
     object-fit: contain !important;
     object-position: center;
-    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.5));
     transition: transform 0.28s var(--ease-spring);
+    z-index: 2;
 }
 
 .station-card:hover .station-logo {
@@ -863,6 +959,7 @@ body {
     transform: scale(0.9);
     transition: opacity 0.2s ease, transform 0.2s var(--ease-spring);
     pointer-events: none;
+    z-index: 3;
 }
 
 .station-card:hover .card-play-overlay {
@@ -934,6 +1031,14 @@ body {
     100% { height: 12px; }
 }
 
+.card-meta-sub {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    overflow: hidden;
+}
+
 .station-tags {
     font-size: 0.68rem;
     font-weight: 600;
@@ -943,7 +1048,170 @@ body {
     text-overflow: ellipsis;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+    flex: 1;
+}
+
+.station-freq-dot {
+    opacity: 0.35;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+}
+
+.station-freq-badge {
+    font-family: 'SF Mono', Monaco, Consolas, monospace;
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: var(--ambient-2);
+    background: rgba(255, 255, 255, 0.04);
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+}
+
+.btn-list-play {
+    display: none;
+}
+
+/* ==========================================================================
+   LIST VIEW MODE: HI-FI COMPACT BROADCAST (OPTION C)
+   ========================================================================== */
+.stations-grid.list-view {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.stations-grid.list-view .station-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 18px;
+    border-radius: 16px;
+    gap: 14px;
+    background: rgba(18, 18, 28, 0.45);
+    text-align: left;
+    transition: all 0.2s var(--ease-spring);
+}
+
+.stations-grid.list-view .station-card:hover {
+    transform: translateX(4px);
+    background: rgba(26, 26, 40, 0.72);
+}
+
+.stations-grid.list-view .station-card.playing {
+    border-color: rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.08);
+}
+
+.stations-grid.list-view .card-top-bar {
+    display: contents;
+}
+
+.stations-grid.list-view .card-telemetry {
+    order: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    min-width: 95px;
+}
+
+.stations-grid.list-view .card-art-box {
+    order: 2;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    margin-bottom: 0;
+    flex-shrink: 0;
+}
+
+.stations-grid.list-view .card-art-canvas {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    padding: 4px;
+}
+
+.stations-grid.list-view .card-play-overlay {
+    display: none;
+}
+
+.stations-grid.list-view .card-details {
+    order: 3;
+    flex: 1;
+    min-width: 0;
+    margin-left: 4px;
+    text-align: left;
+    align-items: flex-start;
+}
+
+.stations-grid.list-view .card-title-row {
+    justify-content: flex-start;
+    gap: 8px;
     width: 100%;
+}
+
+.stations-grid.list-view .station-name {
+    font-size: 0.95rem;
+    text-align: left;
+    flex: 0 1 auto;
+}
+
+.stations-grid.list-view .card-meta-sub {
+    justify-content: flex-start;
+    text-align: left;
+}
+
+.stations-grid.list-view .card-meta-sub .station-tags {
+    flex: 0 1 auto;
+}
+
+.stations-grid.list-view .card-meta-sub .station-freq-dot,
+.stations-grid.list-view .card-meta-sub .station-freq-badge {
+    display: none;
+}
+
+.stations-grid.list-view .card-actions-row {
+    order: 4;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.stations-grid.list-view .btn-list-play {
+    order: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-left: 8px;
+    transition: all 0.2s var(--ease-spring);
+}
+
+.stations-grid.list-view .station-card:hover .btn-list-play {
+    background: #ffffff;
+    color: #09090b;
+    transform: scale(1.05);
+}
+
+.stations-grid.list-view .station-card.playing .btn-list-play {
+    background: #10b981;
+    color: #09090b;
+    border-color: #10b981;
+}
+
+.stations-grid.list-view .btn-list-play .material-icons-round {
+    font-size: 1.15rem;
 }
 
 /* ==========================================================================
@@ -1457,9 +1725,35 @@ body {
         box-sizing: border-box;
     }
 
-    .stations-grid {
+    .stations-grid:not(.list-view) {
         grid-template-columns: repeat(2, 1fr) !important;
         gap: 0.85rem !important;
+    }
+
+    .stations-grid.list-view .station-card {
+        padding: 8px 12px;
+        gap: 10px;
+    }
+
+    .stations-grid.list-view .card-telemetry {
+        display: none;
+    }
+
+    .stations-grid.list-view .card-art-box {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+    }
+
+    .stations-grid.list-view .card-art-canvas {
+        width: 40px;
+        height: 40px;
+        border-radius: 9px;
+        padding: 3px;
+    }
+
+    .stations-grid.list-view .station-name {
+        font-size: 0.88rem;
     }
 
     .spotlight-card {

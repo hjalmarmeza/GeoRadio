@@ -378,21 +378,59 @@
                     </div>
                 </section>
 
-                <!-- Genre Mood Quick Chips -->
+                <!-- Genre Mood Quick Chips (Refined Typographic Hi-Fi Style) -->
                 <div class="genre-chips-bar" id="genre-chips-bar">
-                    <button class="genre-chip active" data-genre="">Todas las frecuencias</button>
-                    <button class="genre-chip" data-genre="salsa">💃 Salsa & Tropical</button>
-                    <button class="genre-chip" data-genre="rock">🎸 Rock & Classic</button>
-                    <button class="genre-chip" data-genre="balada">💖 Romántica & Baladas</button>
-                    <button class="genre-chip" data-genre="pop">✨ Pop & Hits</button>
-                    <button class="genre-chip" data-genre="noticias">📰 Noticias & Deportes</button>
-                    <button class="genre-chip" data-genre="cumbia">🎶 Cumbia & Ritmo</button>
-                    <button class="genre-chip" data-genre="80s">📻 80s & 90s</button>
+                    <button class="genre-chip active" data-genre="">
+                        <span class="material-icons-round chip-icon">tune</span>
+                        <span>TODAS</span>
+                    </button>
+                    <button class="genre-chip" data-genre="salsa">
+                        <span class="material-icons-round chip-icon">music_note</span>
+                        <span>SALSA & TROPICAL</span>
+                    </button>
+                    <button class="genre-chip" data-genre="rock">
+                        <span class="material-icons-round chip-icon">electric_bolt</span>
+                        <span>ROCK & CLÁSICOS</span>
+                    </button>
+                    <button class="genre-chip" data-genre="balada">
+                        <span class="material-icons-round chip-icon">favorite</span>
+                        <span>ROMÁNTICA & BALADAS</span>
+                    </button>
+                    <button class="genre-chip" data-genre="pop">
+                        <span class="material-icons-round chip-icon">auto_awesome</span>
+                        <span>POP & HITS</span>
+                    </button>
+                    <button class="genre-chip" data-genre="noticias">
+                        <span class="material-icons-round chip-icon">public</span>
+                        <span>NOTICIAS & DIÁLOGO</span>
+                    </button>
+                    <button class="genre-chip" data-genre="cumbia">
+                        <span class="material-icons-round chip-icon">speaker</span>
+                        <span>CUMBIA & RITMO</span>
+                    </button>
+                    <button class="genre-chip" data-genre="80s">
+                        <span class="material-icons-round chip-icon">album</span>
+                        <span>RETRO 80s & 90s</span>
+                    </button>
                 </div>
 
                 <div class="section-title-row">
-                    <h2 id="grid-title">Estaciones <span class="highlight">Detectadas</span></h2>
-                    <span class="grid-subtitle" id="grid-subtitle">Señales transmitiendo en vivo con audio digital sin pérdidas</span>
+                    <div class="title-meta-group">
+                        <h2 id="grid-title">Estaciones <span class="highlight">Detectadas</span></h2>
+                        <span class="grid-subtitle" id="grid-subtitle">Señales transmitiendo en vivo con audio digital sin pérdidas</span>
+                    </div>
+
+                    <!-- Dual View Mode Switcher (Grid Studio vs List Hi-Fi) -->
+                    <div class="view-mode-toggle" id="view-mode-toggle">
+                        <button class="btn-view-mode active" id="btn-view-grid" title="Vista Cuadrícula Studio">
+                            <span class="material-icons-round">grid_view</span>
+                            <span class="view-mode-label">MALLA</span>
+                        </button>
+                        <button class="btn-view-mode" id="btn-view-list" title="Vista Lista Compacta Hi-Fi">
+                            <span class="material-icons-round">view_stream</span>
+                            <span class="view-mode-label">LISTA HI-FI</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="stations-grid" id="stations-grid">

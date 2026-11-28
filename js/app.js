@@ -418,6 +418,9 @@ function setupEventListeners() {
     if (el.navFilterToggle) el.navFilterToggle.addEventListener('click', () => toggleFilters());
     if (el.btnCloseFilters) el.btnCloseFilters.addEventListener('click', () => toggleFilters(false));
 
+    // Studio View Mode Toggle (Grid vs List Hi-Fi)
+    setupViewModeToggle();
+
     // Fav Country Click
     if (el.btnFavCountry) {
         el.btnFavCountry.addEventListener('click', () => {
@@ -545,6 +548,7 @@ function setupGenreChips() {
             chip.classList.add('active');
 
             const genre = normalizeText(chip.dataset.genre || '');
+            updateAmbientColor(chip.dataset.genre || '');
             filterByGenre(genre);
         });
     });
@@ -842,6 +846,53 @@ function renderCurrentView() {
     }
 }
 
+// --- Frequency & Station Name Formatters (Hi-Fi Broadcast) ---
+function extractFrequency(name) {
+    if (!name) return 'FM LIVE';
+    const match = name.match(/(\d{2,3}(?:\.\d)?)\s*(?:FM|AM|MHz)?/i);
+    if (match) {
+        const val = parseFloat(match[1]);
+        if (val >= 50 && val <= 108) {
+            return `${match[1]} FM`;
+        } else if (val >= 500 && val <= 1700) {
+            return `${match[1]} AM`;
+        }
+    }
+    return 'FM STEREO';
+}
+
+function formatCleanStationName(name) {
+    if (!name) return '';
+    return name
+        .replace(/\(FMLima\)|\(New York\)|\(Lima\)/gi, '')
+        .trim();
+}
+
+// --- Dual View Mode Controller (Grid vs List Hi-Fi) ---
+function setupViewModeToggle() {
+    const btnGrid = document.getElementById('btn-view-grid');
+    const btnList = document.getElementById('btn-view-list');
+    const grids = document.querySelectorAll('.stations-grid');
+
+    const setMode = (mode) => {
+        state.viewMode = mode;
+        localStorage.setItem('georadio_view_mode', mode);
+
+        if (btnGrid) btnGrid.classList.toggle('active', mode === 'grid');
+        if (btnList) btnList.classList.toggle('active', mode === 'list');
+
+        grids.forEach(g => {
+            g.classList.toggle('list-view', mode === 'list');
+        });
+    };
+
+    if (btnGrid) btnGrid.addEventListener('click', () => setMode('grid'));
+    if (btnList) btnList.addEventListener('click', () => setMode('list'));
+
+    const savedMode = localStorage.getItem('georadio_view_mode') || 'grid';
+    setMode(savedMode);
+}
+
 function renderStationsList(container, stations, isFavView = false) {
     if (!container) return;
     container.innerHTML = '';
@@ -856,7 +907,11 @@ function renderStationsList(container, stations, isFavView = false) {
         return;
     }
 
-    stations.forEach(station => {
+    // Sync view mode (grid vs list)
+    const currentMode = state.viewMode || localStorage.getItem('georadio_view_mode') || 'grid';
+    container.classList.toggle('list-view', currentMode === 'list');
+
+    stations.forEach((station, index) => {
         const card = document.createElement('div');
         const isPlayingThis = state.currentStation && state.currentStation.stationuuid === station.stationuuid && player.isPlaying;
         card.className = `station-card ${isPlayingThis ? 'playing' : ''}`;
@@ -864,20 +919,25 @@ function renderStationsList(container, stations, isFavView = false) {
 
         const isFav = Storage.isFavoriteStation(station.stationuuid);
         const logoUrl = station.favicon || '';
-
+        const freq = extractFrequency(station.name);
+        const cleanName = formatCleanStationName(station.name);
         const tagsClean = station.tags 
             ? station.tags.split(',').slice(0, 2).map(t => t.trim()).filter(Boolean).join(' • ') 
-            : 'FM STEREO';
+            : 'AUDIO DIGITAL';
+        const indexStr = String(index + 1).padStart(2, '0');
 
         card.innerHTML = `
             <div class="card-top-bar">
-                <div class="card-status-pill ${isPlayingThis ? 'active' : ''}">
-                    <span class="dot-live"></span>
-                    <span class="status-txt">${isPlayingThis ? 'ON AIR' : 'LIVE'}</span>
+                <div class="card-telemetry">
+                    <span class="card-index-badge">${indexStr}</span>
+                    <div class="card-status-pill ${isPlayingThis ? 'active' : ''}">
+                        <span class="dot-live"></span>
+                        <span class="status-txt">${isPlayingThis ? 'ON AIR' : freq}</span>
+                    </div>
                 </div>
                 <div class="card-actions-row">
                     ${station.whatsapp ? `
-                    <button class="btn-card-action btn-whatsapp" title="Enviar WhatsApp" onclick="event.stopPropagation(); window.open('https://wa.me/${station.whatsapp}', '_blank')">
+                    <button class="btn-card-action btn-whatsapp" title="WhatsApp en Cabina" onclick="event.stopPropagation(); window.open('https://wa.me/${station.whatsapp}', '_blank')">
                         <span class="material-icons-round">chat</span>
                     </button>` : ''}
                     <button class="btn-card-action btn-fav ${isFav ? 'active' : ''}" data-id="${station.stationuuid}" title="${isFav ? 'Quitar de favoritos' : 'Guardar favorito'}">
@@ -888,7 +948,7 @@ function renderStationsList(container, stations, isFavView = false) {
 
             <div class="card-art-box">
                 <div class="card-art-canvas">
-                    <img src="${logoUrl}" class="station-logo" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(station.name)}&background=141420&color=fff'" alt="${station.name}">
+                    <img src="${logoUrl}" class="station-logo" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(cleanName)}&background=141420&color=fff'" alt="${cleanName}">
                     <div class="card-play-overlay">
                         <span class="material-icons-round">${isPlayingThis ? 'pause' : 'play_arrow'}</span>
                     </div>
@@ -897,13 +957,21 @@ function renderStationsList(container, stations, isFavView = false) {
 
             <div class="card-details">
                 <div class="card-title-row">
-                    <h3 class="station-name" title="${station.name}">${station.name}</h3>
+                    <h3 class="station-name" title="${station.name}">${cleanName}</h3>
                     <div class="card-mini-eq ${isPlayingThis ? 'active' : ''}">
                         <span></span><span></span><span></span>
                     </div>
                 </div>
-                <div class="station-tags">${tagsClean}</div>
+                <div class="card-meta-sub">
+                    <span class="station-tags">${tagsClean}</span>
+                    <span class="station-freq-dot">•</span>
+                    <span class="station-freq-badge">${freq}</span>
+                </div>
             </div>
+
+            <button class="btn-list-play" title="${isPlayingThis ? 'Pausar' : 'Reproducir'}">
+                <span class="material-icons-round">${isPlayingThis ? 'pause' : 'play_arrow'}</span>
+            </button>
         `;
 
         // Click on card plays
@@ -1038,6 +1106,8 @@ function setupPlayerCallbacks() {
                 c.classList.toggle('playing', isThis);
                 const icon = c.querySelector('.card-play-overlay .material-icons-round');
                 if (icon) icon.textContent = isThis ? 'pause' : 'play_arrow';
+                const listPlayIcon = c.querySelector('.btn-list-play .material-icons-round');
+                if (listPlayIcon) listPlayIcon.textContent = isThis ? 'pause' : 'play_arrow';
                 const statusPill = c.querySelector('.card-status-pill');
                 if (statusPill) statusPill.classList.toggle('active', isThis);
                 const statusTxt = c.querySelector('.status-txt');
@@ -1065,6 +1135,8 @@ function setupPlayerCallbacks() {
                 c.classList.remove('playing');
                 const icon = c.querySelector('.card-play-overlay .material-icons-round');
                 if (icon) icon.textContent = 'play_arrow';
+                const listPlayIcon = c.querySelector('.btn-list-play .material-icons-round');
+                if (listPlayIcon) listPlayIcon.textContent = 'play_arrow';
                 const statusPill = c.querySelector('.card-status-pill');
                 if (statusPill) statusPill.classList.remove('active');
                 const statusTxt = c.querySelector('.status-txt');
