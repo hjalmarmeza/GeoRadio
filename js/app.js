@@ -437,7 +437,7 @@ function renderDialShelf(stations) {
             if (state.currentStation && state.currentStation.stationuuid === station.stationuuid) {
                 player.toggle();
             } else {
-                player.playStation(station);
+                playStation(station);
             }
             updateSpotlight(station);
             document.querySelectorAll('.dial-station-card').forEach(c => c.classList.remove('playing'));
