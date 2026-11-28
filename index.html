@@ -41,8 +41,8 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="css/style.css?v=v22-header-overflow-fix">
-    <link rel="stylesheet" href="css/premium.css?v=v22-header-overflow-fix">
+    <link rel="stylesheet" href="css/style.css?v=v24-apple-intelligent-redesign">
+    <link rel="stylesheet" href="css/premium.css?v=v24-apple-intelligent-redesign">
 
     <!-- Leaflet (Maps) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -323,48 +323,46 @@
 
             <!-- TABS CONTENT: EXPLORE -->
             <div id="view-explore">
-                <!-- Clean Spatial Hero Spotlight (Essential & Sleek) -->
+                <!-- Clean Spatial Hero Spotlight (Airy & Legible Studio Showcase) -->
                 <section class="station-spotlight spatial-centerpiece" id="station-spotlight">
                     <div class="spotlight-blur-bg" id="spotlight-blur-bg"></div>
                     <div class="spotlight-card">
-                        <!-- Squircle Artwork Showcase (100% Uncropped Logo) -->
-                        <div class="spotlight-art-rig">
-                            <div class="spotlight-art-box">
-                                <img id="spotlight-img" src="https://mmo.aiircdn.com/766/66390ff00cacd.png" alt="Logo Emisora" class="spotlight-logo" onerror="this.src='https://ui-avatars.com/api/?name=FM&background=181824&color=fff'">
-                            </div>
-                        </div>
-
-                        <!-- Essential Metadata -->
-                        <div class="spotlight-content">
+                        <!-- Top Bar: Live Status & Frequency Pill & Genre -->
+                        <div class="spotlight-header-row">
                             <div class="spotlight-meta-pill">
                                 <span class="dot-live"></span>
                                 <span class="spotlight-live-txt">EN VIVO</span>
                                 <span class="spotlight-sep">•</span>
                                 <span class="spotlight-location" id="spotlight-location">106.3 FM • STEREO</span>
                             </div>
-                            <h1 class="spotlight-heading" id="spotlight-title">Radiomar 106.3 FM</h1>
-                            <div class="spotlight-tags-wrap">
-                                <span class="spotlight-genre-tag" id="spotlight-tag">SALSA • TROPICAL</span>
-                            </div>
+                            <span class="spotlight-genre-tag" id="spotlight-tag">SALSA • TROPICAL</span>
                         </div>
 
-                        <!-- Quick Actions & Equalizer -->
-                        <div class="spotlight-actions">
-                            <div class="stage-equalizer" id="stage-equalizer">
-                                <div class="eq-bar bar-1"></div>
-                                <div class="eq-bar bar-2"></div>
-                                <div class="eq-bar bar-3"></div>
-                                <div class="eq-bar bar-4"></div>
-                                <div class="eq-bar bar-5"></div>
-                                <div class="eq-bar bar-6"></div>
+                        <!-- Main Studio Row: Artwork + Unconstrained Legible Title + Play -->
+                        <div class="spotlight-main-row">
+                            <div class="spotlight-art-box">
+                                <img id="spotlight-img" src="https://mmo.aiircdn.com/766/66390ff00cacd.png" alt="Logo Emisora" class="spotlight-logo" onerror="this.src='https://ui-avatars.com/api/?name=FM&background=181824&color=fff'">
                             </div>
-                            <button class="btn-spotlight-play" id="btn-spotlight-play">
-                                <span class="material-icons-round">play_arrow</span>
-                                <span>ESCUCHAR</span>
-                            </button>
-                            <button class="btn-spotlight-fav" id="btn-spotlight-fav" title="Agregar a Favoritos">
-                                <span class="material-icons-round">favorite_border</span>
-                            </button>
+
+                            <div class="spotlight-info">
+                                <h1 class="spotlight-heading" id="spotlight-title">Radiomar 106.3 FM</h1>
+                                <span class="spotlight-sub-status">Transmisión digital en directo sin cortes</span>
+                            </div>
+
+                            <div class="spotlight-action-wrap">
+                                <div class="stage-equalizer" id="stage-equalizer">
+                                    <div class="eq-bar bar-1"></div>
+                                    <div class="eq-bar bar-2"></div>
+                                    <div class="eq-bar bar-3"></div>
+                                    <div class="eq-bar bar-4"></div>
+                                </div>
+                                <button class="btn-spotlight-fav" id="btn-spotlight-fav" title="Agregar a Favoritos">
+                                    <span class="material-icons-round">favorite_border</span>
+                                </button>
+                                <button class="btn-spotlight-play" id="btn-spotlight-play" title="Reproducir">
+                                    <span class="material-icons-round">play_arrow</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -386,19 +384,58 @@
                     </div>
                 </section>
 
-                <!-- EXPLORAR POR GÉNERO (Apple Music Visual Mood Tiles) -->
+                <!-- EXPLORAR POR GÉNERO (Apple Music Intelligent Hybrid: Strip or Grid) -->
                 <section class="editorial-section" id="section-genres">
                     <div class="editorial-section-header">
                         <div class="section-title-wrap">
                             <h2 class="editorial-title">Explorar por Género</h2>
                             <span class="editorial-subtitle">Música y programas según tu momento</span>
                         </div>
-                        <button class="btn-toggle-genres" id="btn-toggle-genres" title="Expandir u ocultar géneros">
-                            <span class="toggle-text">Ocultar</span>
-                            <span class="material-icons-round toggle-icon">expand_less</span>
+                        <button class="btn-toggle-genres" id="btn-toggle-genres" title="Cambiar vista de géneros">
+                            <span class="toggle-text">Ver Cuadrícula</span>
+                            <span class="material-icons-round toggle-icon">grid_view</span>
                         </button>
                     </div>
-                    <div class="apple-genre-tiles" id="apple-genre-tiles">
+
+                    <!-- Mode 1: Compact Horizontal Mood Strip (Sits on 38px, zero vertical waste) -->
+                    <div class="genre-compact-strip" id="genre-compact-strip">
+                        <button class="genre-chip active" data-genre="">
+                            <span class="material-icons-round chip-icon">tune</span>
+                            <span>Todos</span>
+                            <span class="genre-badge" id="genre-badge-compact">100</span>
+                        </button>
+                        <button class="genre-chip chip-salsa" data-genre="salsa">
+                            <span class="material-icons-round chip-icon">music_note</span>
+                            <span>Salsa & Tropical</span>
+                        </button>
+                        <button class="genre-chip chip-rock" data-genre="rock">
+                            <span class="material-icons-round chip-icon">electric_bolt</span>
+                            <span>Rock & Clásicos</span>
+                        </button>
+                        <button class="genre-chip chip-noticias" data-genre="noticias">
+                            <span class="material-icons-round chip-icon">mic</span>
+                            <span>Noticias</span>
+                        </button>
+                        <button class="genre-chip chip-cumbia" data-genre="cumbia">
+                            <span class="material-icons-round chip-icon">speaker</span>
+                            <span>Cumbia</span>
+                        </button>
+                        <button class="genre-chip chip-pop" data-genre="pop">
+                            <span class="material-icons-round chip-icon">auto_awesome</span>
+                            <span>Pop & Hits</span>
+                        </button>
+                        <button class="genre-chip chip-balada" data-genre="balada">
+                            <span class="material-icons-round chip-icon">favorite</span>
+                            <span>Romántica</span>
+                        </button>
+                        <button class="genre-chip chip-80s" data-genre="80s">
+                            <span class="material-icons-round chip-icon">album</span>
+                            <span>Retro 80s/90s</span>
+                        </button>
+                    </div>
+
+                    <!-- Mode 2: Expanded Visual Grid (8 vibrant Apple-style mood cards) -->
+                    <div class="apple-genre-tiles collapsed" id="apple-genre-tiles">
                         <button class="genre-tile tile-all active" data-genre="">
                             <div class="genre-tile-content">
                                 <span class="material-icons-round genre-tile-icon">tune</span>
@@ -628,7 +665,7 @@
     </div>
 
     <!-- Scripts -->
-    <script type="module" src="js/app.js?v=v22-header-overflow-fix"></script>
+    <script type="module" src="js/app.js?v=v24-apple-intelligent-redesign"></script>
     <script>
         // --- FORCE REFRESH SERVICE WORKER MECHANISM ---
         if ('serviceWorker' in navigator) {

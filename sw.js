@@ -1,4 +1,4 @@
-const CACHE_NAME = 'georadio-v22-header-overflow-fix';
+const CACHE_NAME = 'georadio-v24-apple-intelligent-redesign';
 const ASSETS = [
     './',
     './index.html',

@@ -481,29 +481,40 @@ body {
     position: relative;
     z-index: 2;
     display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1.15rem 1.45rem;
+}
+
+.spotlight-header-row {
+    display: flex;
     align-items: center;
-    gap: 1.5rem;
-    padding: 1.25rem 1.75rem;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.spotlight-main-row {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+    width: 100%;
 }
 
 /* Squircle Artwork (100% Uncropped & Polished) */
-.spotlight-art-rig {
-    position: relative;
-    flex-shrink: 0;
-}
-
 .spotlight-art-box {
-    width: 92px;
-    height: 92px;
-    border-radius: 20px;
+    width: 72px;
+    height: 72px;
+    min-width: 72px;
+    border-radius: 18px;
     background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.08), rgba(10, 10, 16, 0.85));
     border: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 10px;
+    padding: 8px;
     overflow: hidden;
+    flex-shrink: 0;
     transition: transform 0.3s var(--ease-spring);
 }
 
@@ -520,13 +531,13 @@ body {
     filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
 }
 
-/* Metadata */
-.spotlight-content {
+/* Typography & Info */
+.spotlight-info {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    min-width: 0;
+    gap: 4px;
 }
 
 .spotlight-meta-pill {
@@ -537,6 +548,115 @@ body {
     font-weight: 700;
     letter-spacing: 0.08em;
     color: var(--text-muted);
+}
+
+.spotlight-live-txt {
+    color: #10b981;
+    font-weight: 800;
+}
+
+.spotlight-sep {
+    opacity: 0.4;
+    font-size: 0.6rem;
+}
+
+.spotlight-location {
+    color: #e2e8f0;
+    font-weight: 600;
+}
+
+.spotlight-heading {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+}
+
+.spotlight-sub-status {
+    font-size: 0.74rem;
+    color: var(--text-dim, #94a3b8);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.spotlight-genre-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--ambient-1, #38bdf8);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 3px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+}
+
+/* Actions & Controls */
+.spotlight-action-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.btn-spotlight-play {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #09090b;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(255, 255, 255, 0.35);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-spotlight-play:hover {
+    background: #f4f4f5;
+    transform: scale(1.06);
+}
+
+.btn-spotlight-play .material-icons-round {
+    font-size: 1.4rem;
+    color: #09090b;
+}
+
+.btn-spotlight-fav {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-spotlight-fav.active {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+.btn-spotlight-fav .material-icons-round {
+    font-size: 1.15rem;
 }
 
 .spotlight-live-txt {
@@ -992,6 +1112,80 @@ body {
 
 .btn-toggle-genres.collapsed .toggle-icon {
     transform: rotate(180deg);
+}
+
+/* ==========================================================================
+   SMART HYBRID GENRE EXPERIENCE (COMPACT STRIP & EXPANDABLE GRID)
+   ========================================================================== */
+.genre-compact-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 2px 8px 2px;
+    width: 100%;
+    box-sizing: border-box;
+    transition: opacity 0.25s ease, max-height 0.3s ease;
+}
+
+.genre-compact-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.genre-compact-strip.hidden-strip {
+    display: none !important;
+}
+
+.genre-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    color: var(--text-secondary, #cbd5e1);
+    font-size: 0.76rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.genre-chip:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.genre-chip.active {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.genre-chip .chip-icon {
+    font-size: 0.95rem;
+    opacity: 0.85;
+}
+
+.genre-badge {
+    background: rgba(255, 255, 255, 0.15);
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.genre-chip.active .genre-badge {
+    background: rgba(255, 255, 255, 0.3);
 }
 
 /* --- APPLE MUSIC VISUAL GENRE TILES --- */
@@ -2547,108 +2741,83 @@ body {
     }
 
     .spotlight-card {
-        flex-direction: row !important;
-        align-items: center !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
         text-align: left !important;
-        padding: 0.8rem 1rem !important;
-        gap: 0.85rem !important;
+        padding: 0.95rem 1.1rem !important;
+        gap: 0.75rem !important;
         border-radius: 20px !important;
-        background: rgba(255, 255, 255, 0.03) !important;
-        border: 0.5px solid rgba(255, 255, 255, 0.08) !important;
+        background: rgba(255, 255, 255, 0.04) !important;
+        border: 0.5px solid rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .spotlight-header-row {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+    }
+
+    .spotlight-main-row {
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.85rem !important;
+        width: 100% !important;
     }
 
     .spotlight-art-box {
-        width: 52px !important;
-        height: 52px !important;
-        min-width: 52px !important;
-        border-radius: 14px !important;
-        padding: 4px !important;
+        width: 58px !important;
+        height: 58px !important;
+        min-width: 58px !important;
+        border-radius: 15px !important;
+        padding: 5px !important;
         background: rgba(16, 16, 24, 0.9) !important;
-        border: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+        border: 0.5px solid rgba(255, 255, 255, 0.14) !important;
     }
 
-    .spotlight-content {
-        align-items: flex-start !important;
-        width: auto !important;
+    .spotlight-info {
         flex: 1 !important;
         min-width: 0 !important;
-        gap: 1px !important;
-        overflow: hidden !important;
-    }
-
-    .spotlight-meta-pill {
-        margin-bottom: 2px !important;
-        padding: 0 !important;
-        background: none !important;
-        border: none !important;
-        font-size: 0.62rem !important;
-        font-weight: 700 !important;
-        letter-spacing: 0.05em !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-        max-width: 100% !important;
         display: flex !important;
-        align-items: center !important;
-        gap: 5px !important;
-    }
-
-    .spotlight-live-txt {
-        color: #10b981 !important;
-        font-weight: 800 !important;
-        font-size: 0.62rem !important;
-    }
-
-    .spotlight-location {
-        color: rgba(255, 255, 255, 0.6) !important;
-        font-weight: 600 !important;
-        font-size: 0.62rem !important;
+        flex-direction: column !important;
+        gap: 2px !important;
     }
 
     .spotlight-heading {
-        font-size: 1.05rem !important;
+        font-size: 1.12rem !important;
         font-weight: 700 !important;
-        letter-spacing: -0.015em !important;
+        letter-spacing: -0.02em !important;
         line-height: 1.25 !important;
         color: #ffffff !important;
-        white-space: nowrap !important;
+        white-space: normal !important;
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
         overflow: hidden !important;
-        text-overflow: ellipsis !important;
-        max-width: 100% !important;
+        word-break: break-word !important;
         margin: 0 !important;
     }
 
-    .spotlight-tags-wrap {
+    .spotlight-sub-status {
+        font-size: 0.68rem !important;
+        color: var(--text-dim) !important;
         margin-top: 1px !important;
-        max-width: 100% !important;
-        overflow: hidden !important;
-    }
-
-    .spotlight-genre-tag {
-        font-size: 0.7rem !important;
-        font-weight: 500 !important;
-        letter-spacing: 0 !important;
-        color: rgba(255, 255, 255, 0.5) !important;
-        background: none !important;
-        border: none !important;
-        padding: 0 !important;
-        text-transform: none !important;
         white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
-        max-width: 100% !important;
     }
 
-    .spotlight-actions {
-        width: auto !important;
+    .spotlight-action-wrap {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
         flex-shrink: 0 !important;
-        gap: 0 !important;
     }
 
     .btn-spotlight-play {
-        width: 44px !important;
-        height: 44px !important;
-        min-width: 44px !important;
+        width: 42px !important;
+        height: 42px !important;
+        min-width: 42px !important;
         border-radius: 50% !important;
         background: #ffffff !important;
         color: #09090b !important;
@@ -2657,17 +2826,18 @@ body {
         align-items: center !important;
         justify-content: center !important;
         box-shadow: 0 4px 16px rgba(255, 255, 255, 0.35) !important;
-        font-size: 0 !important;
-    }
-
-    .btn-spotlight-play .material-icons-round {
-        font-size: 1.5rem !important;
-        margin: 0 !important;
-        color: #09090b !important;
     }
 
     .btn-spotlight-fav {
-        display: none !important;
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        border-radius: 50% !important;
+        background: rgba(255, 255, 255, 0.06) !important;
+        border: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
     }
 
     .dial-station-card {

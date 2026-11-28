@@ -808,57 +808,68 @@ function playNextStation() {
     playStation(state.stations[nextIndex]);
 }
 
-// --- Apple Music Collapsible Genre Section ---
+// --- Apple Music Intelligent Hybrid Genre Section (Strip or Grid) ---
 function setupGenreToggle() {
     const btnToggle = document.getElementById('btn-toggle-genres');
     const tilesContainer = document.getElementById('apple-genre-tiles');
+    const stripContainer = document.getElementById('genre-compact-strip');
     if (!btnToggle || !tilesContainer) return;
 
-    const setExpanded = (expanded) => {
-        tilesContainer.classList.toggle('collapsed', !expanded);
-        btnToggle.classList.toggle('collapsed', !expanded);
+    const setMode = (isGrid) => {
+        tilesContainer.classList.toggle('collapsed', !isGrid);
+        if (stripContainer) stripContainer.classList.toggle('hidden-strip', isGrid);
+        btnToggle.classList.toggle('active', isGrid);
+        
         const textEl = btnToggle.querySelector('.toggle-text');
-        if (textEl) textEl.textContent = expanded ? 'Ocultar' : 'Mostrar (8)';
-        localStorage.setItem('georadio_genres_expanded', expanded ? 'true' : 'false');
+        const iconEl = btnToggle.querySelector('.toggle-icon');
+        if (textEl) textEl.textContent = isGrid ? 'Modo Compacto' : 'Ver Cuadrícula (8)';
+        if (iconEl) iconEl.textContent = isGrid ? 'view_carousel' : 'grid_view';
+        
+        localStorage.setItem('georadio_genres_grid_mode', isGrid ? 'true' : 'false');
     };
 
     btnToggle.addEventListener('click', () => {
         triggerHaptic('light');
-        const isCurrentlyCollapsed = tilesContainer.classList.contains('collapsed');
-        setExpanded(isCurrentlyCollapsed);
+        const isCurrentlyGrid = !tilesContainer.classList.contains('collapsed');
+        setMode(!isCurrentlyGrid);
     });
 
-    const saved = localStorage.getItem('georadio_genres_expanded');
-    if (saved === 'false') {
-        setExpanded(false);
-    }
+    // Default on mobile: compact mode (false). On desktop: grid mode (true) unless saved
+    const saved = localStorage.getItem('georadio_genres_grid_mode');
+    const defaultGrid = window.innerWidth > 768;
+    setMode(saved !== null ? saved === 'true' : defaultGrid);
 }
 
-// --- Apple Music Visual Genre Tiles ---
+// --- Apple Music Visual Genre Tiles & Compact Chips ---
 function setupGenreTiles() {
-    const tiles = document.querySelectorAll('.genre-tile');
-    tiles.forEach(tile => {
-        tile.addEventListener('click', () => {
+    const allItems = document.querySelectorAll('.genre-tile, .genre-chip');
+    allItems.forEach(item => {
+        item.addEventListener('click', () => {
             triggerHaptic('light');
-            tiles.forEach(t => t.classList.remove('active'));
-            tile.classList.add('active');
+            const genreVal = item.dataset.genre || '';
+            
+            // Sync active state across all chips and tiles
+            document.querySelectorAll('.genre-tile, .genre-chip').forEach(el => {
+                el.classList.toggle('active', (el.dataset.genre || '') === genreVal);
+            });
 
-            const genre = normalizeText(tile.dataset.genre || '');
-            updateAmbientColor(tile.dataset.genre || '');
+            const genre = normalizeText(genreVal);
+            updateAmbientColor(genreVal);
             filterByGenre(genre);
 
             const titleEl = document.getElementById('grid-title');
             if (titleEl) {
-                const name = tile.querySelector('.genre-tile-name')?.textContent;
-                titleEl.textContent = genre ? name : 'Todas las Emisoras';
+                const label = item.querySelector('.genre-tile-name, span:not(.genre-badge):not(.chip-icon)')?.textContent;
+                titleEl.textContent = genre ? label : 'Todas las Emisoras';
             }
         });
     });
 }
 
 function resetGenreChips() {
-    const tiles = document.querySelectorAll('.genre-tile');
-    tiles.forEach((t, idx) => t.classList.toggle('active', idx === 0));
+    document.querySelectorAll('.genre-tile, .genre-chip').forEach(el => {
+        el.classList.toggle('active', !(el.dataset.genre || ''));
+    });
     const titleEl = document.getElementById('grid-title');
     if (titleEl) titleEl.textContent = 'Todas las Emisoras';
 }
@@ -948,18 +959,15 @@ function updateSpotlight(station) {
     const formattedTags = tagsArr.slice(0, 2).map(t => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()).join(' • ');
     if (tag) tag.textContent = formattedTags || 'Música & En Directo';
     const freq = extractFrequency(station.name);
-    if (loc) loc.textContent = freq ? freq : 'LIMA';
+    if (loc) loc.textContent = freq ? `${freq} • STEREO` : 'EN VIVO • STEREO';
 
     if (desc) {
-        desc.textContent = `Sintonizando la frecuencia en directo de ${station.name}. Transmisión de máxima fidelidad acústica sin cortes comerciales.`;
+        desc.textContent = `Transmisión digital en directo sin pérdidas`;
     }
 
     if (btnPlay) {
         const isThisPlaying = state.currentStation && state.currentStation.stationuuid === station.stationuuid && player.isPlaying;
-        btnPlay.innerHTML = `
-            <span class="material-icons-round">${isThisPlaying ? 'pause' : 'play_arrow'}</span>
-            <span>${isThisPlaying ? 'PAUSAR' : 'ESCUCHAR'}</span>
-        `;
+        btnPlay.innerHTML = `<span class="material-icons-round">${isThisPlaying ? 'pause' : 'play_arrow'}</span>`;
         btnPlay.onclick = () => {
             triggerHaptic('medium');
             if (state.currentStation && state.currentStation.stationuuid === station.stationuuid) {
@@ -1011,6 +1019,8 @@ async function loadStations(country, city) {
     if (countPill) countPill.textContent = `${stations.length} frecuencias`;
     const genreAllBadge = document.getElementById('genre-badge-all');
     if (genreAllBadge) genreAllBadge.textContent = stations.length;
+    const genreCompactBadge = document.getElementById('genre-badge-compact');
+    if (genreCompactBadge) genreCompactBadge.textContent = stations.length;
 
     // Render Apple Music Dial FM Shelf
     renderDialShelf(stations);
