@@ -677,19 +677,23 @@ function setupEventListeners() {
         sheetBackdrop.addEventListener('click', () => toggleFilters(false));
     }
 
-    const sheetPanel = document.getElementById('filters-panel');
-    if (sheetPanel) {
+    // Drag gestures isolated strictly to grabber bar and header row (leaves body free to scroll)
+    const sheetGrabber = document.querySelector('.sheet-grabber-bar');
+    const sheetHeader = document.querySelector('.panel-header-row');
+    const dragTargets = [sheetGrabber, sheetHeader].filter(Boolean);
+
+    dragTargets.forEach(target => {
         let sheetTouchY = 0;
-        sheetPanel.addEventListener('touchstart', (e) => {
+        target.addEventListener('touchstart', (e) => {
             sheetTouchY = e.touches[0].clientY;
         }, { passive: true });
-        sheetPanel.addEventListener('touchend', (e) => {
+        target.addEventListener('touchend', (e) => {
             const diffY = e.changedTouches[0].clientY - sheetTouchY;
-            if (diffY > 50 && sheetPanel.scrollTop <= 5) {
+            if (diffY > 40) {
                 toggleFilters(false);
             }
         }, { passive: true });
-    }
+    });
 
     // Studio View Mode Toggle (Grid vs List Hi-Fi)
     setupViewModeToggle();
