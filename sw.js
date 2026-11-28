@@ -1,4 +1,4 @@
-const CACHE_NAME = 'georadio-v27-official-antenna-logo';
+const CACHE_NAME = 'georadio-v28-spatial-welcome-portal';
 const ASSETS = [
     './',
     './index.html',

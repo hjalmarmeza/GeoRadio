@@ -2299,21 +2299,8 @@ body {
 }
 
 /* ==========================================================================
-   AUTHENTICATION & MODALS
+   BUTTONS & CONTROLS
    ========================================================================== */
-.auth-overlay {
-    background: rgba(6, 7, 10, 0.94) !important;
-    backdrop-filter: blur(36px) !important;
-    z-index: 999999 !important;
-}
-
-.auth-card {
-    background: rgba(18, 18, 26, 0.96) !important;
-    border: 1px solid var(--glass-border-highlight) !important;
-    border-radius: 28px !important;
-    padding: 2.75rem !important;
-    box-shadow: 0 32px 80px -16px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
-}
 
 .btn-primary {
     background: #ffffff !important;
@@ -3164,48 +3151,214 @@ body {
 }
 
 /* ==========================================================================
-   VisionOS Spatial Auth Modal & Card
+   VISIONOS SPATIAL WELCOME PORTAL (ACCESO BONITO Y SIMPLE)
+   Cinematic glass entrance, neon antenna glow, 1-tap instant enter.
    ========================================================================== */
-.auth-overlay {
+.welcome-portal {
     position: fixed;
     inset: 0;
-    z-index: 100000;
+    z-index: 99999;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(5, 5, 12, 0.72);
-    backdrop-filter: blur(40px) saturate(180%);
-    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    background: rgba(6, 7, 10, 0.82);
+    backdrop-filter: blur(48px) saturate(180%);
+    -webkit-backdrop-filter: blur(48px) saturate(180%);
+    padding: 1.5rem;
+    box-sizing: border-box;
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
+    transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), 
+                transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), 
+                visibility 0.45s ease;
 }
 
-.auth-overlay.hidden {
+.welcome-portal.portal-dismiss {
     opacity: 0 !important;
-    visibility: hidden !important;
+    transform: scale(1.06) !important;
     pointer-events: none !important;
-    display: none !important;
+    visibility: hidden !important;
 }
 
-.auth-card {
+.welcome-card {
     position: relative;
-    width: min(440px, 92vw);
-    padding: 36px 32px;
-    background: var(--glass-card-bg);
-    backdrop-filter: blur(36px);
-    -webkit-backdrop-filter: blur(36px);
-    border: 1px solid var(--glass-border-specular);
-    border-radius: 28px;
-    box-shadow: var(--glass-shadow-floating), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    width: min(390px, 92vw);
+    background: rgba(20, 20, 30, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(40px) saturate(200%);
+    -webkit-backdrop-filter: blur(40px) saturate(200%);
+    border-radius: 32px;
+    padding: 34px 28px 28px 28px;
+    box-shadow: 0 32px 80px -12px rgba(0, 0, 0, 0.9), 
+                inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+    cursor: pointer;
+    box-sizing: border-box;
+    animation: spatialModalIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.welcome-aura {
+    position: absolute;
+    top: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 260px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.35) 0%, rgba(236, 72, 153, 0.2) 50%, transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.welcome-badge-wrap {
+    position: relative;
+    z-index: 2;
+    width: 82px;
+    height: 82px;
+    border-radius: 24px;
+    padding: 6px;
+    background: rgba(14, 14, 22, 0.9);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 
+                0 0 28px rgba(56, 189, 248, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    transition: transform 0.3s var(--ease-spring);
+}
+
+.welcome-card:hover .welcome-badge-wrap {
+    transform: scale(1.05) translateY(-2px);
+}
+
+.welcome-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 18px;
+    display: block;
+}
+
+.welcome-text-wrap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 1.25rem;
+}
+
+.welcome-kicker {
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--apple-blue, #38bdf8);
+    text-transform: uppercase;
+}
+
+.welcome-title {
+    margin: 0;
+    font-size: 1.95rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
     color: #ffffff;
-    animation: spatialModalIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    line-height: 1.1;
+    background: linear-gradient(180deg, #ffffff 40%, rgba(255, 255, 255, 0.7) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.welcome-tagline {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+    font-weight: 500;
+    max-width: 310px;
+}
+
+.welcome-features {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    width: 100%;
+}
+
+.welcome-feat-pill {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 9px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 0.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: #e4e4e7;
+    white-space: nowrap;
+}
+
+.welcome-feat-pill .material-icons-round {
+    font-size: 0.85rem;
+    color: var(--apple-blue, #38bdf8);
+}
+
+.btn-welcome-enter {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 52px;
+    background: #ffffff;
+    color: #09090b;
+    border: none;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(255, 255, 255, 0.35);
+    transition: all 0.25s var(--ease-spring);
+}
+
+.btn-welcome-enter:hover {
+    transform: scale(1.03);
+    background: #f4f4f5;
+    box-shadow: 0 8px 30px rgba(255, 255, 255, 0.5);
+}
+
+.btn-welcome-enter .material-icons-round {
+    font-size: 1.35rem;
+    color: #09090b;
+}
+
+.welcome-subnote {
+    position: relative;
+    z-index: 2;
+    margin-top: 1rem;
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--text-dim);
 }
 
 @keyframes spatialModalIn {
     from {
         opacity: 0;
-        transform: scale(0.94) translateY(12px);
+        transform: scale(0.92) translateY(16px);
     }
     to {
         opacity: 1;

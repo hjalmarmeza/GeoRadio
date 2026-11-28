@@ -41,8 +41,8 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="css/style.css?v=v27-official-antenna-logo">
-    <link rel="stylesheet" href="css/premium.css?v=v27-official-antenna-logo">
+    <link rel="stylesheet" href="css/style.css?v=v28-spatial-welcome-portal">
+    <link rel="stylesheet" href="css/premium.css?v=v28-spatial-welcome-portal">
 
     <!-- Leaflet (Maps) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -77,106 +77,47 @@
     </div>
 
     <!-- Auth Overlay -->
-    <div id="auth-overlay" class="auth-overlay hidden">
-        <div class="auth-card glass-panel">
-            <div class="auth-header">
-                <div class="logo">
-                    <span class="material-icons-round logo-icon">radio</span>
-                    <h1>GEORADIO<span class="highlight">.</span></h1>
+    <!-- VisionOS Spatial Welcome & Quick Start Portal (Acceso Bonito y Simple) -->
+    <div id="welcome-portal" class="welcome-portal">
+        <div class="welcome-card" id="welcome-card">
+            <div class="welcome-aura"></div>
+            
+            <div class="welcome-badge-wrap">
+                <img src="icons/icon-192.png" alt="GeoRadio Logo" class="welcome-logo-img">
+            </div>
+
+            <div class="welcome-text-wrap">
+                <span class="welcome-kicker">RADIO MUNDIAL EN DIRECTO</span>
+                <h1 class="welcome-title">GEORADIO</h1>
+                <p class="welcome-tagline">Tu pasaporte sonoro al mundo. Sintoniza frecuencias globales en tiempo real con audio digital de alta fidelidad.</p>
+            </div>
+
+            <div class="welcome-features">
+                <div class="welcome-feat-pill">
+                    <span class="material-icons-round">public</span>
+                    <span>100+ Países</span>
+                </div>
+                <div class="welcome-feat-pill">
+                    <span class="material-icons-round">sensors</span>
+                    <span>En Directo</span>
+                </div>
+                <div class="welcome-feat-pill">
+                    <span class="material-icons-round">graphic_eq</span>
+                    <span>Audio HD</span>
                 </div>
             </div>
 
-            <!-- Auth Message (required by auth.js) -->
-            <div id="auth-message" class="auth-message hidden"></div>
+            <button type="button" id="btn-enter-app" class="btn-welcome-enter">
+                <span class="material-icons-round">play_arrow</span>
+                <span>SINTONIZAR AHORA</span>
+            </button>
 
-            <!-- Change Password Form (required by auth.js toggleForms) -->
-            <form id="form-change-pass" class="auth-form hidden">
-                <h2>Cambiar Contraseña</h2>
-                <div class="control-group password-group">
-                    <label>NUEVA CONTRASEÑA</label>
-                    <div class="input-wrapper">
-                        <input type="password" id="change-pass-new" class="glass-input" required placeholder="••••••••">
-                        <button type="button" class="btn-toggle-pass" data-target="change-pass-new">
-                            <span class="material-icons-round">visibility</span>
-                        </button>
-                    </div>
-                </div>
-                <button type="submit" class="btn-primary">GUARDAR</button>
-                <div class="auth-footer">
-                    <a href="#" id="link-back-login-change">Volver al inicio</a>
-                </div>
-            </form>
-
-            <!-- Login Form -->
-            <form id="form-login" class="auth-form">
-                <div class="auth-header" style="text-align: center; margin-bottom: 0;">
-                    <h2>GEO<span class="highlight" style="color:var(--primary);">RADIO</span></h2>
-                    <p>Tu pasaporte musical global</p>
-                </div>
-                
-                <div class="control-group">
-                    <label>EMAIL O USUARIO</label>
-                    <input type="text" id="login-email" class="glass-input" required placeholder="ejemplo@correo.com">
-                </div>
-                <div class="control-group password-group">
-                    <label>CONTRASEÑA</label>
-                    <div class="input-wrapper">
-                        <input type="password" id="login-pass" class="glass-input" required placeholder="••••••••">
-                        <button type="button" class="btn-toggle-pass" data-target="login-pass">
-                            <span class="material-icons-round">visibility</span>
-                        </button>
-                    </div>
-                </div>
-                
-                <button type="submit" class="btn-primary" style="margin-top: 1rem;">ENTRAR</button>
-                
-                <div class="auth-footer" style="margin-top: 1.5rem;">
-                    <a href="#" id="link-register">Crear cuenta nueva</a>
-                    <a href="#" id="link-forgot">¿Olvidaste tu contraseña?</a>
-                </div>
-            </form>
-
-            <!-- Register Form -->
-            <form id="form-register" class="auth-form hidden">
-                <h2>Nueva Cuenta</h2>
-                <div class="control-group">
-                    <label>Nombre de Usuario</label>
-                    <input type="text" id="reg-name" class="glass-input" required placeholder="Explorador">
-                </div>
-                <div class="control-group">
-                    <label>Email</label>
-                    <input type="email" id="reg-email" class="glass-input" required placeholder="email@ejemplo.com">
-                </div>
-                <div class="control-group password-group">
-                    <label>Contraseña</label>
-                    <div class="input-wrapper">
-                        <input type="password" id="reg-pass" class="glass-input" required placeholder="Mínimo 6 caracteres">
-                        <button type="button" class="btn-toggle-pass" data-target="reg-pass">
-                            <span class="material-icons-round">visibility</span>
-                        </button>
-                    </div>
-                </div>
-                <button type="submit" class="btn-primary">REGISTRARSE</button>
-                <div class="auth-footer">
-                    <a href="#" id="link-login">Ya tengo cuenta</a>
-                </div>
-            </form>
-
-            <!-- Forgot Pass -->
-            <form id="form-forgot" class="auth-form hidden">
-                <h2>Recuperar Acceso</h2>
-                <p>Se enviará un código temporal a tu email.</p>
-                <div class="control-group">
-                    <label>Tu Email</label>
-                    <input type="email" id="forgot-email" class="glass-input" required placeholder="email@ejemplo.com">
-                </div>
-                <button type="submit" class="btn-primary">ENVIAR CÓDIGO</button>
-                <div class="auth-footer">
-                    <a href="#" id="link-back-login">Volver al inicio</a>
-                </div>
-            </form>
+            <span class="welcome-subnote">Toca para acceder al instante • Sin registro ni contraseñas</span>
         </div>
     </div>
+
+    <!-- Legacy Auth Container Stub (Invisible) -->
+    <div id="auth-overlay" class="hidden" style="display: none;"></div>
 
     <!-- VisionOS Floating Spatial Header -->
     <header class="spatial-header">
@@ -650,7 +591,7 @@
     </div>
 
     <!-- Scripts -->
-    <script type="module" src="js/app.js?v=v27-official-antenna-logo"></script>
+    <script type="module" src="js/app.js?v=v28-spatial-welcome-portal"></script>
     <script>
         // --- FORCE REFRESH SERVICE WORKER MECHANISM ---
         if ('serviceWorker' in navigator) {
