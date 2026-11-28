@@ -41,8 +41,8 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="css/style.css?v=v24-apple-intelligent-redesign">
-    <link rel="stylesheet" href="css/premium.css?v=v24-apple-intelligent-redesign">
+    <link rel="stylesheet" href="css/style.css?v=v25-tuner-execution-and-overflow-fix">
+    <link rel="stylesheet" href="css/premium.css?v=v25-tuner-execution-and-overflow-fix">
 
     <!-- Leaflet (Maps) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -323,46 +323,33 @@
 
             <!-- TABS CONTENT: EXPLORE -->
             <div id="view-explore">
-                <!-- Clean Spatial Hero Spotlight (Airy & Legible Studio Showcase) -->
+                <!-- Apple Live Broadcast Banner (Minimal, Airy & Desaturated) -->
                 <section class="station-spotlight spatial-centerpiece" id="station-spotlight">
                     <div class="spotlight-blur-bg" id="spotlight-blur-bg"></div>
                     <div class="spotlight-card">
-                        <!-- Top Bar: Live Status & Frequency Pill & Genre -->
-                        <div class="spotlight-header-row">
+                        <div class="spotlight-art-box">
+                            <img id="spotlight-img" src="https://mmo.aiircdn.com/766/66390ff00cacd.png" alt="Logo Emisora" class="spotlight-logo" onerror="this.src='https://ui-avatars.com/api/?name=FM&background=181824&color=fff'">
+                        </div>
+
+                        <div class="spotlight-info">
                             <div class="spotlight-meta-pill">
                                 <span class="dot-live"></span>
                                 <span class="spotlight-live-txt">EN VIVO</span>
                                 <span class="spotlight-sep">•</span>
-                                <span class="spotlight-location" id="spotlight-location">106.3 FM • STEREO</span>
+                                <span class="spotlight-location" id="spotlight-location">106.3 FM</span>
+                                <span class="spotlight-sep">•</span>
+                                <span class="spotlight-genre-tag" id="spotlight-tag">SALSA</span>
                             </div>
-                            <span class="spotlight-genre-tag" id="spotlight-tag">SALSA • TROPICAL</span>
+                            <h1 class="spotlight-heading" id="spotlight-title">Radiomar 106.3 FM</h1>
                         </div>
 
-                        <!-- Main Studio Row: Artwork + Unconstrained Legible Title + Play -->
-                        <div class="spotlight-main-row">
-                            <div class="spotlight-art-box">
-                                <img id="spotlight-img" src="https://mmo.aiircdn.com/766/66390ff00cacd.png" alt="Logo Emisora" class="spotlight-logo" onerror="this.src='https://ui-avatars.com/api/?name=FM&background=181824&color=fff'">
-                            </div>
-
-                            <div class="spotlight-info">
-                                <h1 class="spotlight-heading" id="spotlight-title">Radiomar 106.3 FM</h1>
-                                <span class="spotlight-sub-status">Transmisión digital en directo sin cortes</span>
-                            </div>
-
-                            <div class="spotlight-action-wrap">
-                                <div class="stage-equalizer" id="stage-equalizer">
-                                    <div class="eq-bar bar-1"></div>
-                                    <div class="eq-bar bar-2"></div>
-                                    <div class="eq-bar bar-3"></div>
-                                    <div class="eq-bar bar-4"></div>
-                                </div>
-                                <button class="btn-spotlight-fav" id="btn-spotlight-fav" title="Agregar a Favoritos">
-                                    <span class="material-icons-round">favorite_border</span>
-                                </button>
-                                <button class="btn-spotlight-play" id="btn-spotlight-play" title="Reproducir">
-                                    <span class="material-icons-round">play_arrow</span>
-                                </button>
-                            </div>
+                        <div class="spotlight-action-wrap">
+                            <button class="btn-spotlight-fav" id="btn-spotlight-fav" title="Agregar a Favoritos">
+                                <span class="material-icons-round">favorite_border</span>
+                            </button>
+                            <button class="btn-spotlight-play" id="btn-spotlight-play" title="Reproducir">
+                                <span class="material-icons-round">play_arrow</span>
+                            </button>
                         </div>
                     </div>
                 </section>
@@ -665,7 +652,7 @@
     </div>
 
     <!-- Scripts -->
-    <script type="module" src="js/app.js?v=v24-apple-intelligent-redesign"></script>
+    <script type="module" src="js/app.js?v=v25-tuner-execution-and-overflow-fix"></script>
     <script>
         // --- FORCE REFRESH SERVICE WORKER MECHANISM ---
         if ('serviceWorker' in navigator) {

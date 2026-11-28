@@ -520,40 +520,59 @@ function setupEventListeners() {
     // Country Change
     el.countrySelect.addEventListener('change', async (e) => {
         const country = e.target.value;
+        if (!country) return;
         state.selectedCountry = country;
+        state.selectedCity = '';
         localStorage.setItem('georadio_selected_country', country);
+        localStorage.removeItem('georadio_selected_city');
 
-        // Ensure we are in Explore mode but DO NOT reset grid yet
+        // Ensure we are in Explore mode
         if (state.currentView !== 'explore') {
             switchView('explore');
         }
 
-        // Reset City (but keep Country selected)
         updateFavCountryButton(country);
+        updateFavCityButton(null);
 
-        el.citySelect.innerHTML = '<option value="" disabled selected>Cargando ciudades...</option>';
+        // Immediately execute loadStations for the selected country!
+        showLoader(true);
+        loadStations(country, '');
+
+        // Populate cities asynchronously
+        el.citySelect.innerHTML = '<option value="">Cargando ciudades...</option>';
         el.citySelect.disabled = true;
         el.cityGroup.classList.add('disabled');
 
-        const cities = await API.getCities(country);
-        populateSelect(el.citySelect, cities.map(c => c.name), "Selecciona ciudad...", 'city', country);
+        try {
+            const cities = await API.getCities(country);
+            populateSelect(el.citySelect, cities.map(c => c.name), `Todas las ciudades (${cities.length})`, 'city', country);
+            el.citySelect.disabled = false;
+            el.cityGroup.classList.remove('disabled');
+        } catch (err) {
+            console.error('Error loading cities:', err);
+            el.citySelect.innerHTML = '<option value="">Todas las ciudades</option>';
+            el.citySelect.disabled = false;
+        }
 
-        el.citySelect.disabled = false;
-        el.cityGroup.classList.remove('disabled');
-
-        // Reset and disable search until city is picked
         toggleSearch(false);
         el.searchInput.value = '';
-        updateFavCityButton(null);
     });
 
     // City Change
     el.citySelect.addEventListener('change', async (e) => {
         const city = e.target.value;
         state.selectedCity = city;
-        localStorage.setItem('georadio_selected_city', city);
+        if (city) {
+            localStorage.setItem('georadio_selected_city', city);
+            updateFavCityButton(city);
+        } else {
+            localStorage.removeItem('georadio_selected_city');
+            updateFavCityButton(null);
+        }
 
-        updateFavCityButton(city); // Update Star
+        if (state.currentView !== 'explore') {
+            switchView('explore');
+        }
 
         if (window.innerWidth <= 768) {
             toggleFilters(false);
@@ -956,10 +975,10 @@ function updateSpotlight(station) {
     if (title) title.textContent = station.name;
 
     const tagsArr = station.tags ? station.tags.split(',').map(t => t.trim()).filter(Boolean) : [];
-    const formattedTags = tagsArr.slice(0, 2).map(t => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()).join(' • ');
-    if (tag) tag.textContent = formattedTags || 'Música & En Directo';
+    const formattedTag = tagsArr.length > 0 ? (tagsArr[0].charAt(0).toUpperCase() + tagsArr[0].slice(1).toLowerCase()) : 'EN DIRECTO';
+    if (tag) tag.textContent = formattedTag;
     const freq = extractFrequency(station.name);
-    if (loc) loc.textContent = freq ? `${freq} • STEREO` : 'EN VIVO • STEREO';
+    if (loc) loc.textContent = freq || 'FM DIGITAL';
 
     if (desc) {
         desc.textContent = `Transmisión digital en directo sin pérdidas`;
@@ -1001,7 +1020,7 @@ async function loadStations(country, city) {
     // Update Header Location Chip
     const locChip = document.getElementById('current-location-chip');
     if (locChip) {
-        const displayLoc = city ? city.toUpperCase() : country.toUpperCase();
+        const displayLoc = city && country ? `${city.toUpperCase()}, ${country.toUpperCase()}` : (country ? country.toUpperCase() : 'MUNDIAL');
         locChip.textContent = displayLoc;
         const btnTuner = document.getElementById('btn-tuner-toggle');
         if (btnTuner) {
@@ -1520,7 +1539,8 @@ function setupPlayerCallbacks() {
 
 // --- Helpers ---
 function populateSelect(selectElement, items, defaultText = "Selecciona...", mode = null, context = null) {
-    selectElement.innerHTML = `<option value="" disabled selected>${defaultText}</option>`;
+    const isOptional = mode === 'city';
+    selectElement.innerHTML = `<option value="" ${isOptional ? '' : 'disabled'} selected>${defaultText}</option>`;
     let unique = [...new Set(items)];
 
     if (mode === 'country') {
