@@ -550,6 +550,26 @@ function setupEventListeners() {
     if (el.navFilterToggle) el.navFilterToggle.addEventListener('click', () => toggleFilters());
     if (el.btnCloseFilters) el.btnCloseFilters.addEventListener('click', () => toggleFilters(false));
 
+    // Apple Bottom Sheet Backdrop & Drag Gestures
+    const sheetBackdrop = document.getElementById('sheet-backdrop');
+    if (sheetBackdrop) {
+        sheetBackdrop.addEventListener('click', () => toggleFilters(false));
+    }
+
+    const sheetPanel = document.getElementById('filters-panel');
+    if (sheetPanel) {
+        let sheetTouchY = 0;
+        sheetPanel.addEventListener('touchstart', (e) => {
+            sheetTouchY = e.touches[0].clientY;
+        }, { passive: true });
+        sheetPanel.addEventListener('touchend', (e) => {
+            const diffY = e.changedTouches[0].clientY - sheetTouchY;
+            if (diffY > 50 && sheetPanel.scrollTop <= 5) {
+                toggleFilters(false);
+            }
+        }, { passive: true });
+    }
+
     // Studio View Mode Toggle (Grid vs List Hi-Fi)
     setupViewModeToggle();
 
@@ -961,21 +981,24 @@ function toggleFilters(forceState) {
     const newState = forceState !== undefined ? forceState : !state.isFiltersVisible;
     state.isFiltersVisible = newState;
     const isMobile = window.innerWidth <= 768;
+    const backdrop = document.getElementById('sheet-backdrop');
 
     if (newState) {
+        triggerHaptic('medium');
         el.filtersPanel.classList.add('active');
-        if (isMobile) {
-            el.filtersPanel.style.display = 'flex';
-            if (el.navFilterToggle) el.navFilterToggle.classList.add('active');
+        if (backdrop && isMobile) {
+            backdrop.classList.remove('hidden');
+            requestAnimationFrame(() => backdrop.classList.add('active'));
         }
+        if (el.navFilterToggle) el.navFilterToggle.classList.add('active');
     } else {
+        triggerHaptic('light');
         el.filtersPanel.classList.remove('active');
-        if (isMobile) {
-            el.filtersPanel.style.display = 'none';
-            if (el.navFilterToggle) el.navFilterToggle.classList.remove('active');
-        } else {
-            el.filtersPanel.style.display = 'flex';
+        if (backdrop) {
+            backdrop.classList.remove('active');
+            setTimeout(() => { if (!state.isFiltersVisible) backdrop.classList.add('hidden'); }, 320);
         }
+        if (el.navFilterToggle) el.navFilterToggle.classList.remove('active');
     }
 }
 

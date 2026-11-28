@@ -26,9 +26,12 @@
     --ambient-3: #8b5cf6;              /* Spatial Violet */
     --ambient-emerald: #10b981;        /* On Air Live Emerald */
 
-    /* --- High-End Typography & Shadows --- */
-    --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    /* --- Apple Native Typography & System Tokens --- */
+    --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", sans-serif;
+    --apple-tint: #fa2d48;             /* Apple Music Accent */
+    --apple-blue: #007aff;             /* iOS System Blue */
+    --apple-green: #34c759;            /* iOS System Live Green */
     --text-primary: #ffffff;
     --text-secondary: #e4e4e7;
     --text-muted: #a1a1aa;
@@ -2216,16 +2219,138 @@ body {
     }
 
     .mobile-nav .nav-item.active {
-        color: #ffffff;
+        color: var(--apple-blue, #38bdf8) !important;
     }
 
-    .filters-panel {
-        top: 60px;
-        left: 12px;
-        right: 12px;
-        width: auto;
-        max-height: calc(100vh - 180px);
+    /* ==========================================================================
+       APPLE BOTTOM SHEET MODAL (MOBILE)
+       UISheetPresentationController Style with Liquid Glass & Specular Hairline
+       ========================================================================== */
+    .filters-panel.ios-sheet {
+        position: fixed !important;
+        top: auto !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        max-height: 82vh !important;
+        height: auto !important;
+        border-radius: 28px 28px 0 0 !important;
+        background: rgba(20, 20, 28, 0.94) !important;
+        backdrop-filter: blur(40px) saturate(200%) !important;
+        -webkit-backdrop-filter: blur(40px) saturate(200%) !important;
+        border: none !important;
+        border-top: 0.5px solid rgba(255, 255, 255, 0.18) !important;
+        box-shadow: 0 -24px 64px rgba(0, 0, 0, 0.85) !important;
+        padding: 10px 18px calc(24px + env(safe-area-inset-bottom, 20px)) 18px !important;
+        box-sizing: border-box !important;
+        z-index: 10000 !important;
+        transform: translateY(105%);
+        transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        display: flex !important;
+        flex-direction: column;
+        gap: 12px;
     }
+
+    .filters-panel.ios-sheet.active {
+        transform: translateY(0) !important;
+    }
+
+    .sheet-grabber-bar {
+        width: 38px;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.3);
+        margin: 0 auto 8px auto;
+        flex-shrink: 0;
+    }
+
+    .panel-header-row {
+        margin-bottom: 2px;
+        padding: 0 4px;
+    }
+
+    .panel-title-wrap h2 {
+        font-size: 1.15rem !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.02em !important;
+        color: #ffffff !important;
+    }
+
+    .btn-close-mobile {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        border: 0.5px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+    .btn-close-mobile:active {
+        transform: scale(0.92);
+    }
+
+    .btn-close-mobile .material-icons-round {
+        font-size: 1.1rem;
+    }
+
+    /* iOS Inset Grouped Selectors */
+    .ios-grouped-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 0.5px solid rgba(255, 255, 255, 0.09);
+        border-radius: 18px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ios-grouped-row {
+        padding: 12px 16px;
+        margin: 0 !important;
+    }
+
+    .ios-row-divider {
+        height: 0.5px;
+        background: rgba(255, 255, 255, 0.08);
+        margin: 0 16px;
+    }
+
+    .ios-grouped-row .label-row label {
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--text-dim);
+    }
+}
+
+/* ==========================================================================
+   APPLE SHEET BACKDROP (MOBILE & TABLET)
+   ========================================================================== */
+.sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.32s ease;
+}
+
+.sheet-backdrop.active {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.sheet-backdrop.hidden {
+    display: none !important;
 }
 
 /* ==========================================================================

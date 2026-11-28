@@ -41,8 +41,8 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="css/style.css?v=v11-visionos">
-    <link rel="stylesheet" href="css/premium.css?v=v7-visionos">
+    <link rel="stylesheet" href="css/style.css?v=v12-apple">
+    <link rel="stylesheet" href="css/premium.css?v=v8-apple">
 
     <!-- Leaflet (Maps) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -236,67 +236,56 @@
     </header>
 
     <div class="content-wrapper spatial-stage-wrapper">
-        <!-- Floating Tuner Drawer (Slide-out Spatial Glass) -->
-        <aside class="filters-panel glass-panel" id="filters-panel">
+        <!-- Backdrop for Apple Bottom Sheet (Mobile) -->
+        <div class="sheet-backdrop hidden" id="sheet-backdrop"></div>
+
+        <!-- Apple Bottom Sheet / Spatial Tuner Flyout -->
+        <aside class="filters-panel glass-panel ios-sheet" id="filters-panel">
+            <!-- iOS Pull-Down Grabber Handle -->
+            <div class="sheet-grabber-bar"></div>
+
             <div class="panel-header-row">
                 <div class="panel-title-wrap">
-                    <span class="material-icons-round" style="color: var(--primary-accent);">satellite_alt</span>
-                    <h2>Sintonizador Satelital</h2>
+                    <span class="material-icons-round" style="color: var(--primary-accent);">tune</span>
+                    <h2>Sintonizar Región</h2>
                 </div>
-                <button class="btn-icon btn-close-mobile" id="btn-close-filters">
+                <button class="btn-icon btn-close-mobile" id="btn-close-filters" title="Cerrar">
                     <span class="material-icons-round">close</span>
                 </button>
             </div>
 
-            <!-- Studio Navigation Menu (Mobile/Drawer) -->
-            <nav class="sidebar-nav">
-                <button class="sidebar-nav-item active" data-view="explore">
-                    <span class="material-icons-round">explore</span>
-                    <span>Explorar Emisoras</span>
-                </button>
-                <button class="sidebar-nav-item" data-view="favorites">
-                    <span class="material-icons-round">star</span>
-                    <span>Mis Favoritos</span>
-                </button>
-                <button class="sidebar-nav-item" data-view="trends">
-                    <span class="material-icons-round">local_fire_department</span>
-                    <span>Top Tendencias</span>
-                </button>
-                <button class="sidebar-nav-item" data-view="history">
-                    <span class="material-icons-round">history</span>
-                    <span>Historial Reciente</span>
-                </button>
-            </nav>
+            <!-- iOS Inset Grouped Region Selectors -->
+            <div class="ios-grouped-card">
+                <div class="control-group ios-grouped-row">
+                    <div class="label-row">
+                        <label>PAÍS / REGIÓN</label>
+                        <button class="btn-fav-toggle" id="btn-fav-country" title="Guardar país">
+                            <span class="material-icons-round">star_border</span>
+                        </button>
+                    </div>
+                    <div class="custom-select-wrapper">
+                        <select id="country-select" class="glass-input">
+                            <option value="">Cargando países...</option>
+                        </select>
+                        <span class="material-icons-round chevron">expand_more</span>
+                    </div>
+                </div>
 
-            <div class="decor-line"></div>
-            
-            <div class="control-group">
-                <div class="label-row">
-                    <label>PAÍS / REGIÓN</label>
-                    <button class="btn-fav-toggle" id="btn-fav-country" title="Guardar país">
-                        <span class="material-icons-round">star_border</span>
-                    </button>
-                </div>
-                <div class="custom-select-wrapper">
-                    <select id="country-select" class="glass-input">
-                        <option value="">Cargando países...</option>
-                    </select>
-                    <span class="material-icons-round chevron">expand_more</span>
-                </div>
-            </div>
+                <div class="ios-row-divider"></div>
 
-            <div class="control-group disabled" id="city-group">
-                <div class="label-row">
-                    <label>CIUDAD / ÁREA</label>
-                    <button class="btn-fav-toggle" id="btn-fav-city" title="Guardar ciudad">
-                        <span class="material-icons-round">star_border</span>
-                    </button>
-                </div>
-                <div class="custom-select-wrapper">
-                    <select id="city-select" class="glass-input">
-                        <option value="">Selecciona país primero</option>
-                    </select>
-                    <span class="material-icons-round chevron">expand_more</span>
+                <div class="control-group ios-grouped-row disabled" id="city-group">
+                    <div class="label-row">
+                        <label>CIUDAD / ÁREA</label>
+                        <button class="btn-fav-toggle" id="btn-fav-city" title="Guardar ciudad">
+                            <span class="material-icons-round">star_border</span>
+                        </button>
+                    </div>
+                    <div class="custom-select-wrapper">
+                        <select id="city-select" class="glass-input">
+                            <option value="">Selecciona país primero</option>
+                        </select>
+                        <span class="material-icons-round chevron">expand_more</span>
+                    </div>
                 </div>
             </div>
 
@@ -562,7 +551,7 @@
     </div>
 
     <!-- Scripts -->
-    <script type="module" src="js/app.js?v=v11-visionos"></script>
+    <script type="module" src="js/app.js?v=v12-apple"></script>
     <script>
         // --- FORCE REFRESH SERVICE WORKER MECHANISM ---
         if ('serviceWorker' in navigator) {
