@@ -936,10 +936,6 @@ function renderStationsList(container, stations, isFavView = false) {
                     </div>
                 </div>
                 <div class="card-actions-row">
-                    ${station.whatsapp ? `
-                    <button class="btn-card-action btn-whatsapp" title="WhatsApp en Cabina" onclick="event.stopPropagation(); window.open('https://wa.me/${station.whatsapp}', '_blank')">
-                        <span class="material-icons-round">chat</span>
-                    </button>` : ''}
                     <button class="btn-card-action btn-fav ${isFav ? 'active' : ''}" data-id="${station.stationuuid}" title="${isFav ? 'Quitar de favoritos' : 'Guardar favorito'}">
                         <span class="material-icons-round">${isFav ? 'favorite' : 'favorite_border'}</span>
                     </button>
