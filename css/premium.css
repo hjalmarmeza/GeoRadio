@@ -384,69 +384,26 @@ body {
     display: none;
 }
 
-/* Global Hubs Quick Bar */
-.spatial-hubs-bar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 1.25rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: 4px 0;
-    flex-shrink: 0;
-    min-height: 42px;
-}
-
-.hubs-label {
-    font-size: 0.62rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    color: var(--text-dim);
-    margin-right: 4px;
-    white-space: nowrap;
-}
-
-.hub-pill {
-    background: rgba(255, 255, 255, 0.04);
-    backdrop-filter: blur(20px);
-    border: 1px solid var(--glass-border-subtle);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all 0.2s var(--ease-spring);
-}
-
-.hub-pill:hover {
-    background: rgba(255, 255, 255, 0.09);
-    color: #ffffff;
-    border-color: var(--glass-border-highlight);
-}
-
-.hub-pill.active {
-    background: rgba(255, 255, 255, 0.16);
-    color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.3);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
 /* ==========================================================================
-   SPATIAL HOLOGRAPHIC STAGE (CENTERPIECE)
+   SPATIAL HERO SPOTLIGHT (ESSENTIAL & CLEAN)
    ========================================================================== */
 .spatial-centerpiece {
     position: relative;
-    border-radius: var(--radius-stage);
+    border-radius: 24px;
     overflow: hidden;
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.5rem;
     flex-shrink: 0;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%);
     border: 1px solid var(--glass-border-highlight);
-    box-shadow: var(--shadow-spatial-stage);
-    backdrop-filter: blur(var(--glass-blur-deep)) saturate(200%);
-    -webkit-backdrop-filter: blur(var(--glass-blur-deep)) saturate(200%);
+    box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.spatial-centerpiece.playing {
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 20px 48px -10px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .spotlight-blur-bg {
@@ -454,192 +411,159 @@ body {
     inset: 0;
     background-size: cover;
     background-position: center;
-    filter: blur(60px) saturate(220%);
-    opacity: 0.22;
-    transform: scale(1.3);
+    filter: blur(50px) saturate(220%);
+    opacity: 0.25;
+    transform: scale(1.2);
     pointer-events: none;
     z-index: 1;
-    transition: background-image 0.8s ease;
+    transition: background-image 0.6s ease;
 }
 
-.spatial-stage-card {
+.spotlight-card {
     position: relative;
     z-index: 2;
     display: flex;
     align-items: center;
-    gap: 2.25rem;
-    padding: 2rem 2.5rem;
+    gap: 1.5rem;
+    padding: 1.25rem 1.75rem;
 }
 
-/* Holographic 3D Vinyl Disc Rig */
-.spatial-vinyl-rig {
+/* Squircle Artwork (100% Uncropped & Polished) */
+.spotlight-art-rig {
     position: relative;
-    width: 140px;
-    height: 140px;
-    min-width: 140px;
+    flex-shrink: 0;
+}
+
+.spotlight-art-box {
+    width: 92px;
+    height: 92px;
+    border-radius: 20px;
+    background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.08), rgba(10, 10, 16, 0.85));
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
-}
-
-.spatial-vinyl-disc {
-    width: 140px;
-    height: 140px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #0e0e14 25%, #181822 55%, #08080c 100%);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 24px rgba(236, 72, 153, 0.25);
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    animation: vinylIdleSpin 24s linear infinite;
-    animation-play-state: paused;
-}
-
-.station-spotlight.playing .spatial-vinyl-disc {
-    animation-play-state: running;
-}
-
-@keyframes vinylIdleSpin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
-.vinyl-groove {
-    position: absolute;
-    border-radius: 50%;
-    border: 1px dashed rgba(255, 255, 255, 0.08);
-}
-
-.groove-1 { width: 115px; height: 115px; }
-.groove-2 { width: 90px; height: 90px; }
-
-.vinyl-center {
-    width: 62px;
-    height: 62px;
-    border-radius: 50%;
+    padding: 10px;
     overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.25);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
-    background: #111116;
+    transition: transform 0.3s var(--ease-spring);
 }
 
-.vinyl-label {
+.spatial-centerpiece.playing .spotlight-art-box {
+    border-color: rgba(56, 189, 248, 0.5);
+    box-shadow: 0 8px 28px rgba(56, 189, 248, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.spotlight-logo {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
 }
 
-/* Stage Details */
-.stage-details {
+/* Metadata */
+.spotlight-content {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
-    flex: 1;
+    gap: 0.35rem;
+    min-width: 0;
 }
 
-.stage-telemetry {
+.spotlight-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+.spotlight-live-txt {
+    color: #10b981;
+    font-weight: 800;
+}
+
+.spotlight-sep {
+    opacity: 0.4;
+    font-size: 0.6rem;
+}
+
+.spotlight-location {
+    color: #e2e8f0;
+    font-weight: 600;
+}
+
+.spotlight-heading {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.spotlight-tags-wrap {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-.telemetry-pill {
-    font-size: 0.62rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    padding: 3px 9px;
-    border-radius: 999px;
-    text-transform: uppercase;
-}
-
-.telemetry-pill.live {
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.3);
-    color: #10b981;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.telemetry-pill.fidelity {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--glass-border-subtle);
-    color: var(--text-muted);
-}
-
-.telemetry-pill.location {
-    color: var(--ambient-2);
-    font-weight: 700;
-}
-
-.stage-heading {
-    margin: 0;
-    font-size: 2.15rem;
-    font-weight: 900;
-    letter-spacing: -0.03em;
-    color: #ffffff;
-    line-height: 1.15;
-}
-
-.stage-genre-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.stage-genre-badge {
+.spotlight-genre-tag {
     font-size: 0.68rem;
     font-weight: 800;
     letter-spacing: 0.06em;
     color: var(--ambient-1);
-    background: rgba(236, 72, 153, 0.12);
-    border: 1px solid rgba(236, 72, 153, 0.28);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     padding: 3px 10px;
     border-radius: 999px;
     text-transform: uppercase;
 }
 
-.stage-tagline {
-    margin: 0;
-    font-size: 0.82rem;
-    color: var(--text-muted);
-}
-
-.stage-action-bar {
+/* Actions & Equalizer */
+.spotlight-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-top: 0.5rem;
+    gap: 12px;
+    flex-shrink: 0;
 }
 
-.btn-stage-play {
+.btn-spotlight-play {
     background: #ffffff;
     color: #09090b;
     border: none;
     border-radius: 999px;
-    padding: 10px 24px;
-    font-size: 0.8rem;
+    padding: 10px 22px;
+    font-size: 0.78rem;
     font-weight: 800;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     cursor: pointer;
-    box-shadow: 0 4px 20px rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 18px rgba(255, 255, 255, 0.25);
     transition: all 0.2s var(--ease-spring);
 }
 
-.btn-stage-play:hover {
+.btn-spotlight-play:hover {
     background: #f4f4f5;
     transform: translateY(-2px);
-    box-shadow: 0 8px 28px rgba(255, 255, 255, 0.45);
+    box-shadow: 0 8px 24px rgba(255, 255, 255, 0.4);
 }
 
-.btn-stage-fav {
-    width: 42px;
-    height: 42px;
+.btn-spotlight-play .material-icons-round {
+    font-size: 1.2rem;
+}
+
+.btn-spotlight-fav {
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid var(--glass-border-highlight);
@@ -651,51 +575,53 @@ body {
     transition: all 0.2s;
 }
 
-.btn-stage-fav:hover {
+.btn-spotlight-fav:hover {
     background: rgba(255, 255, 255, 0.14);
     color: #ffffff;
 }
 
-.btn-stage-fav.active {
+.btn-spotlight-fav.active {
     color: #f43f5e;
     background: rgba(244, 63, 94, 0.18);
     border-color: rgba(244, 63, 94, 0.4);
 }
 
-/* Real-time Stage Equalizer Wave Bars */
+.btn-spotlight-fav .material-icons-round {
+    font-size: 1.15rem;
+}
+
+/* Equalizer Bars */
 .stage-equalizer {
     display: flex;
     align-items: flex-end;
-    gap: 5px;
-    height: 48px;
-    padding-right: 0.5rem;
+    gap: 4px;
+    height: 32px;
+    padding: 0 4px;
 }
 
 .eq-bar {
-    width: 4px;
+    width: 3.5px;
     border-radius: 999px;
     background: linear-gradient(to top, var(--ambient-2), var(--ambient-1));
-    height: 6px;
+    height: 5px;
     transition: height 0.2s ease;
 }
 
 .station-spotlight.playing .eq-bar {
-    animation: eqPulse 1.2s infinite ease-in-out alternate;
+    animation: eqPulse 1.2s ease-in-out infinite alternate;
 }
 
-.eq-bar.bar-1 { animation-delay: 0.1s; }
-.eq-bar.bar-2 { animation-delay: 0.4s; }
-.eq-bar.bar-3 { animation-delay: 0.2s; }
-.eq-bar.bar-4 { animation-delay: 0.7s; }
-.eq-bar.bar-5 { animation-delay: 0.3s; }
-.eq-bar.bar-6 { animation-delay: 0.8s; }
-.eq-bar.bar-7 { animation-delay: 0.5s; }
-.eq-bar.bar-8 { animation-delay: 0.2s; }
+.station-spotlight.playing .bar-1 { animation-delay: 0.1s; }
+.station-spotlight.playing .bar-2 { animation-delay: 0.4s; }
+.station-spotlight.playing .bar-3 { animation-delay: 0.2s; }
+.station-spotlight.playing .bar-4 { animation-delay: 0.5s; }
+.station-spotlight.playing .bar-5 { animation-delay: 0.3s; }
+.station-spotlight.playing .bar-6 { animation-delay: 0.6s; }
 
 @keyframes eqPulse {
     0% { height: 6px; }
-    50% { height: 38px; }
-    100% { height: 16px; }
+    50% { height: 26px; }
+    100% { height: 10px; }
 }
 
 /* ==========================================================================
@@ -771,145 +697,171 @@ body {
 /* ==========================================================================
    SPATIAL STATIONS GRID & CARDS
    ========================================================================== */
+/* ==========================================================================
+   SPATIAL STATIONS GRID & PREMIUM WIDGETS
+   ========================================================================== */
 .stations-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
     gap: 1.25rem;
+    padding-bottom: 2rem;
 }
 
 .station-card {
-    background: var(--spatial-surface-card);
-    border: 1px solid var(--glass-border-subtle);
-    border-radius: var(--radius-card);
-    padding: 1.15rem 1rem 1rem 1rem;
+    background: rgba(18, 18, 28, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
     cursor: pointer;
     position: relative;
     overflow: hidden;
-    backdrop-filter: blur(var(--glass-blur-card));
-    -webkit-backdrop-filter: blur(var(--glass-blur-card));
-    box-shadow: var(--shadow-spatial-card);
-    transition: transform 0.28s var(--ease-spring), background 0.28s, border-color 0.28s, box-shadow 0.28s;
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform 0.26s var(--ease-spring), background 0.26s, border-color 0.26s, box-shadow 0.26s;
 }
 
 .station-card:hover {
-    transform: translateY(-6px) scale(1.02);
-    background: var(--spatial-surface-card-hover);
-    border-color: var(--glass-border-highlight);
-    box-shadow: 0 24px 48px -10px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transform: translateY(-5px);
+    background: rgba(26, 26, 40, 0.72);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .station-card.playing {
-    border-color: rgba(16, 185, 129, 0.45);
-    background: rgba(16, 185, 129, 0.08);
-    box-shadow: 0 20px 40px -10px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(16, 185, 129, 0.3);
+    border-color: rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.08);
+    box-shadow: 0 16px 36px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(56, 189, 248, 0.35);
 }
 
-.card-actions {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    left: 10px;
+/* Card Top Bar */
+.card-top-bar {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
-    z-index: 10;
+    margin-bottom: 10px;
+    width: 100%;
 }
 
-.btn-whatsapp {
-    background: rgba(37, 211, 102, 0.15);
-    border: 1px solid rgba(37, 211, 102, 0.3);
-    color: #25d366;
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
+.card-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+}
+
+.card-status-pill.active {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: #10b981;
+}
+
+.card-actions-row {
     display: flex;
     align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: transform 0.18s;
+    gap: 6px;
 }
 
-.btn-whatsapp:hover {
-    background: #25d366;
-    color: #000000;
-    transform: scale(1.1);
-}
-
-.btn-whatsapp .material-icons-round {
-    font-size: 0.95rem;
-}
-
-.btn-fav {
-    margin-left: auto;
-    background: rgba(0, 0, 0, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: var(--text-dim);
+.btn-card-action {
     width: 28px;
     height: 28px;
     border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.18s;
+    transition: all 0.18s ease;
+    color: var(--text-dim);
 }
 
-.btn-fav:hover {
+.btn-card-action:hover {
+    background: rgba(255, 255, 255, 0.12);
     color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.3);
-    transform: scale(1.1);
+    transform: scale(1.08);
+}
+
+.btn-card-action.btn-whatsapp {
+    color: #25d366;
+    background: rgba(37, 211, 102, 0.1);
+    border-color: rgba(37, 211, 102, 0.2);
+}
+
+.btn-card-action.btn-whatsapp:hover {
+    background: #25d366;
+    color: #000000;
 }
 
 .btn-fav.active {
     color: #f43f5e;
-    background: rgba(244, 63, 94, 0.2);
-    border-color: rgba(244, 63, 94, 0.4);
+    background: rgba(244, 63, 94, 0.18);
+    border-color: rgba(244, 63, 94, 0.35);
 }
 
-.btn-fav .material-icons-round {
-    font-size: 1rem;
+.btn-card-action .material-icons-round {
+    font-size: 0.95rem;
 }
 
-/* Card Cover Wrapper with Play Overlay */
-.card-cover-wrap {
+/* Card Artwork Canvas (100% UNZOOMED & CRISP LOGOS) */
+.card-art-box {
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+.card-art-canvas {
     position: relative;
-    width: 88px;
-    height: 88px;
-    border-radius: 18px;
+    width: 100%;
+    height: 112px;
+    border-radius: 14px;
+    background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.05) 0%, rgba(10, 10, 16, 0.9) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 14px;
     overflow: hidden;
-    margin-bottom: 0.8rem;
-    background: #14141c;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.station-card.playing .card-art-canvas {
+    border-color: rgba(56, 189, 248, 0.35);
 }
 
 .station-logo {
     width: 100%;
     height: 100%;
-    border-radius: 18px;
-    object-fit: cover;
-    transition: transform 0.25s var(--ease-spring);
+    object-fit: contain !important;
+    object-position: center;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+    transition: transform 0.28s var(--ease-spring);
 }
 
 .station-card:hover .station-logo {
-    transform: scale(1.08);
+    transform: scale(1.06);
 }
 
+/* Play Overlay Button */
 .card-play-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(2px);
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(3px);
     display: flex;
     align-items: center;
     justify-content: center;
     opacity: 0;
-    transform: scale(0.85);
-    transition: opacity 0.2s var(--ease-spring), transform 0.2s var(--ease-spring);
+    transform: scale(0.9);
+    transition: opacity 0.2s ease, transform 0.2s var(--ease-spring);
     pointer-events: none;
 }
 
@@ -921,32 +873,77 @@ body {
 .card-play-overlay .material-icons-round {
     font-size: 2.2rem;
     color: #ffffff;
-    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.6));
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
+}
+
+/* Card Details */
+.card-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+
+.card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
 }
 
 .station-name {
-    font-size: 0.88rem;
+    margin: 0;
+    font-size: 0.92rem;
     font-weight: 700;
     color: #ffffff;
-    margin-bottom: 0.28rem;
-    letter-spacing: -0.01em;
-    line-height: 1.25;
-    width: 100%;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    line-height: 1.25;
+    flex: 1;
+}
+
+/* Mini Equalizer */
+.card-mini-eq {
+    display: none;
+    align-items: flex-end;
+    gap: 2.5px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.card-mini-eq.active {
+    display: flex;
+}
+
+.card-mini-eq span {
+    width: 2.5px;
+    background: #10b981;
+    border-radius: 999px;
+    height: 4px;
+    animation: miniEqPulse 0.9s ease-in-out infinite alternate;
+}
+
+.card-mini-eq span:nth-child(1) { animation-delay: 0.1s; }
+.card-mini-eq span:nth-child(2) { animation-delay: 0.4s; }
+.card-mini-eq span:nth-child(3) { animation-delay: 0.2s; }
+
+@keyframes miniEqPulse {
+    0% { height: 3px; }
+    100% { height: 12px; }
 }
 
 .station-tags {
-    font-size: 0.65rem;
-    color: var(--text-dim);
+    font-size: 0.68rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    width: 100%;
+    color: var(--text-dim);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    width: 100%;
 }
 
 /* ==========================================================================
@@ -1454,23 +1451,40 @@ body {
     }
 
     .spatial-stage-wrapper {
-        padding: 0.75rem 1rem 140px 1rem;
-        height: calc(100vh - 60px) !important;
-        height: calc(100dvh - 60px) !important;
+        padding: 76px 1rem 150px 1rem !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        box-sizing: border-box;
     }
 
-    .spatial-stage-card {
+    .stations-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 0.85rem !important;
+    }
+
+    .spotlight-card {
         flex-direction: column;
+        align-items: center;
         text-align: center;
-        padding: 1.5rem 1rem;
-        gap: 1.25rem;
+        padding: 1.25rem 1rem;
+        gap: 1rem;
     }
 
-    .stage-heading {
-        font-size: 1.5rem;
+    .spotlight-content {
+        align-items: center;
     }
 
-    .stage-telemetry, .stage-action-bar {
+    .spotlight-heading {
+        font-size: 1.35rem;
+    }
+
+    .spotlight-actions {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .btn-spotlight-play {
+        flex: 1;
         justify-content: center;
     }
 

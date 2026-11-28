@@ -415,54 +415,6 @@ function setupEventListeners() {
         });
     }
 
-    // Global Region Quick Hubs
-    document.querySelectorAll('.hub-pill').forEach(pill => {
-        pill.addEventListener('click', async () => {
-            document.querySelectorAll('.hub-pill').forEach(p => p.classList.remove('active'));
-            pill.classList.add('active');
-
-            const targetCountry = pill.dataset.country;
-            const targetCity = pill.dataset.city;
-
-            if (el.countrySelect) {
-                let actualCountry = targetCountry;
-                for (let opt of el.countrySelect.options) {
-                    const oVal = opt.value.toLowerCase();
-                    const tVal = targetCountry.toLowerCase();
-                    if (oVal === tVal || (tVal.includes('united states') && oVal.includes('united states'))) {
-                        actualCountry = opt.value;
-                        break;
-                    }
-                }
-
-                el.countrySelect.value = actualCountry;
-                state.selectedCountry = actualCountry;
-                localStorage.setItem('georadio_selected_country', actualCountry);
-                updateFavCountryButton(actualCountry);
-
-                const cities = await API.getCities(actualCountry);
-                populateSelect(el.citySelect, cities.map(c => c.name), "Selecciona ciudad...", 'city', actualCountry);
-                el.citySelect.disabled = false;
-                el.cityGroup.classList.remove('disabled');
-
-                let actualCity = targetCity;
-                for (let opt of el.citySelect.options) {
-                    if (opt.value.toLowerCase() === targetCity.toLowerCase()) {
-                        actualCity = opt.value;
-                        break;
-                    }
-                }
-
-                el.citySelect.value = actualCity;
-                state.selectedCity = actualCity;
-                localStorage.setItem('georadio_selected_city', actualCity);
-                updateFavCityButton(actualCity);
-
-                await loadStations(actualCountry, actualCity);
-            }
-        });
-    });
-
     if (el.navFilterToggle) el.navFilterToggle.addEventListener('click', () => toggleFilters());
     if (el.btnCloseFilters) el.btnCloseFilters.addEventListener('click', () => toggleFilters(false));
 
@@ -694,7 +646,7 @@ function updateSpotlight(station) {
         const isThisPlaying = state.currentStation && state.currentStation.stationuuid === station.stationuuid && player.isPlaying;
         btnPlay.innerHTML = `
             <span class="material-icons-round">${isThisPlaying ? 'pause' : 'play_arrow'}</span>
-            <span>${isThisPlaying ? 'PAUSAR' : 'ESCUCHAR EN DIRECTO'}</span>
+            <span>${isThisPlaying ? 'PAUSAR' : 'ESCUCHAR'}</span>
         `;
         btnPlay.onclick = () => {
             if (state.currentStation && state.currentStation.stationuuid === station.stationuuid) {
@@ -707,11 +659,11 @@ function updateSpotlight(station) {
 
     if (btnFav) {
         const isFav = Storage.isFavoriteStation(station.stationuuid);
-        btnFav.className = `btn-stage-fav ${isFav ? 'active' : ''}`;
+        btnFav.className = `btn-spotlight-fav ${isFav ? 'active' : ''}`;
         btnFav.querySelector('span').textContent = isFav ? 'favorite' : 'favorite_border';
         btnFav.onclick = () => {
             const added = Storage.toggleFavoriteStation(station);
-            btnFav.className = `btn-stage-fav ${added ? 'active' : ''}`;
+            btnFav.className = `btn-spotlight-fav ${added ? 'active' : ''}`;
             btnFav.querySelector('span').textContent = added ? 'favorite' : 'favorite_border';
             renderCurrentView();
         };
@@ -727,13 +679,6 @@ async function loadStations(country, city) {
     // Update Header Location Chip
     const locChip = document.getElementById('current-location-chip');
     if (locChip) locChip.textContent = `${city.toUpperCase()}, ${country.toUpperCase()}`;
-
-    // Sync active Hub Pill if matches
-    document.querySelectorAll('.hub-pill').forEach(pill => {
-        const matches = pill.dataset.country && pill.dataset.country.toLowerCase() === country.toLowerCase() &&
-                        pill.dataset.city && pill.dataset.city.toLowerCase() === city.toLowerCase();
-        pill.classList.toggle('active', matches);
-    });
 
     showLoader(true);
 
@@ -920,24 +865,45 @@ function renderStationsList(container, stations, isFavView = false) {
         const isFav = Storage.isFavoriteStation(station.stationuuid);
         const logoUrl = station.favicon || '';
 
+        const tagsClean = station.tags 
+            ? station.tags.split(',').slice(0, 2).map(t => t.trim()).filter(Boolean).join(' • ') 
+            : 'FM STEREO';
+
         card.innerHTML = `
-            <div class="card-actions">
-                ${station.whatsapp ? `
-                <button class="btn-whatsapp" title="Enviar WhatsApp" onclick="event.stopPropagation(); window.open('https://wa.me/${station.whatsapp}', '_blank')">
-                    <span class="material-icons-round">chat</span>
-                </button>` : ''}
-                <button class="btn-fav ${isFav ? 'active' : ''}" data-id="${station.stationuuid}" title="${isFav ? 'Quitar de favoritos' : 'Guardar favorito'}">
-                    <span class="material-icons-round">${isFav ? 'favorite' : 'favorite_border'}</span>
-                </button>
-            </div>
-            <div class="card-cover-wrap">
-                <img src="${logoUrl}" class="station-logo" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(station.name)}&background=181824&color=fff'" alt="${station.name}">
-                <div class="card-play-overlay">
-                    <span class="material-icons-round">${isPlayingThis ? 'pause' : 'play_arrow'}</span>
+            <div class="card-top-bar">
+                <div class="card-status-pill ${isPlayingThis ? 'active' : ''}">
+                    <span class="dot-live"></span>
+                    <span class="status-txt">${isPlayingThis ? 'ON AIR' : 'LIVE'}</span>
+                </div>
+                <div class="card-actions-row">
+                    ${station.whatsapp ? `
+                    <button class="btn-card-action btn-whatsapp" title="Enviar WhatsApp" onclick="event.stopPropagation(); window.open('https://wa.me/${station.whatsapp}', '_blank')">
+                        <span class="material-icons-round">chat</span>
+                    </button>` : ''}
+                    <button class="btn-card-action btn-fav ${isFav ? 'active' : ''}" data-id="${station.stationuuid}" title="${isFav ? 'Quitar de favoritos' : 'Guardar favorito'}">
+                        <span class="material-icons-round">${isFav ? 'favorite' : 'favorite_border'}</span>
+                    </button>
                 </div>
             </div>
-            <div class="station-name" title="${station.name}">${station.name}</div>
-            <div class="station-tags">${station.tags ? station.tags.split(',').slice(0, 2).join(', ') : 'FM STEREO'}</div>
+
+            <div class="card-art-box">
+                <div class="card-art-canvas">
+                    <img src="${logoUrl}" class="station-logo" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(station.name)}&background=141420&color=fff'" alt="${station.name}">
+                    <div class="card-play-overlay">
+                        <span class="material-icons-round">${isPlayingThis ? 'pause' : 'play_arrow'}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-details">
+                <div class="card-title-row">
+                    <h3 class="station-name" title="${station.name}">${station.name}</h3>
+                    <div class="card-mini-eq ${isPlayingThis ? 'active' : ''}">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+                <div class="station-tags">${tagsClean}</div>
+            </div>
         `;
 
         // Click on card plays
@@ -1072,6 +1038,12 @@ function setupPlayerCallbacks() {
                 c.classList.toggle('playing', isThis);
                 const icon = c.querySelector('.card-play-overlay .material-icons-round');
                 if (icon) icon.textContent = isThis ? 'pause' : 'play_arrow';
+                const statusPill = c.querySelector('.card-status-pill');
+                if (statusPill) statusPill.classList.toggle('active', isThis);
+                const statusTxt = c.querySelector('.status-txt');
+                if (statusTxt) statusTxt.textContent = isThis ? 'ON AIR' : 'LIVE';
+                const miniEq = c.querySelector('.card-mini-eq');
+                if (miniEq) miniEq.classList.toggle('active', isThis);
             });
         }
     };
@@ -1093,6 +1065,12 @@ function setupPlayerCallbacks() {
                 c.classList.remove('playing');
                 const icon = c.querySelector('.card-play-overlay .material-icons-round');
                 if (icon) icon.textContent = 'play_arrow';
+                const statusPill = c.querySelector('.card-status-pill');
+                if (statusPill) statusPill.classList.remove('active');
+                const statusTxt = c.querySelector('.status-txt');
+                if (statusTxt) statusTxt.textContent = 'LIVE';
+                const miniEq = c.querySelector('.card-mini-eq');
+                if (miniEq) miniEq.classList.remove('active');
             });
         }
         Auth.startIdleTimer();

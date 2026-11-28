@@ -326,71 +326,54 @@
 
         <!-- Main Spatial Viewport -->
         <main class="stations-grid-container spatial-viewport">
-            <!-- Global Region Quick Hubs -->
-            <div class="spatial-hubs-bar">
-                <span class="hubs-label">HUBS GLOBALES:</span>
-                <button class="hub-pill active" data-country="Peru" data-city="Lima">🇵🇪 Lima</button>
-                <button class="hub-pill" data-country="The United States Of America" data-city="New York">🇺🇸 New York</button>
-                <button class="hub-pill" data-country="Spain" data-city="Madrid">🇪🇸 Madrid</button>
-                <button class="hub-pill" data-country="Mexico" data-city="Mexico City">🇲🇽 CDMX</button>
-                <button class="hub-pill" data-country="Colombia" data-city="Bogota">🇨🇴 Bogotá</button>
-                <button class="hub-pill" data-country="Argentina" data-city="Buenos Aires">🇦🇷 Buenos Aires</button>
-            </div>
-
             <div id="stations-loader" class="loader hidden">
                 <div class="spinner"></div>
             </div>
 
             <!-- TABS CONTENT: EXPLORE -->
             <div id="view-explore">
-                <!-- Spatial Holographic Stage / Centerpiece -->
+                <!-- Clean Spatial Hero Spotlight (Essential & Sleek) -->
                 <section class="station-spotlight spatial-centerpiece" id="station-spotlight">
                     <div class="spotlight-blur-bg" id="spotlight-blur-bg"></div>
-                    <div class="spatial-stage-card">
-                        <!-- Holographic Vinyl Disc -->
-                        <div class="spatial-vinyl-rig">
-                            <div class="spatial-vinyl-disc" id="spatial-vinyl">
-                                <div class="vinyl-groove groove-1"></div>
-                                <div class="vinyl-groove groove-2"></div>
-                                <div class="vinyl-center">
-                                    <img id="spotlight-img" src="https://mmo.aiircdn.com/766/66390ff00cacd.png" alt="Vinyl Label" class="vinyl-label" onerror="this.src='https://ui-avatars.com/api/?name=FM&background=181824&color=fff'">
-                                </div>
+                    <div class="spotlight-card">
+                        <!-- Squircle Artwork Showcase (100% Uncropped Logo) -->
+                        <div class="spotlight-art-rig">
+                            <div class="spotlight-art-box">
+                                <img id="spotlight-img" src="https://mmo.aiircdn.com/766/66390ff00cacd.png" alt="Logo Emisora" class="spotlight-logo" onerror="this.src='https://ui-avatars.com/api/?name=FM&background=181824&color=fff'">
                             </div>
                         </div>
 
-                        <!-- Station Meta & Controls -->
-                        <div class="stage-details">
-                            <div class="stage-telemetry">
-                                <span class="telemetry-pill live"><span class="dot-live"></span> ON AIR STEREO</span>
-                                <span class="telemetry-pill fidelity">FLAC / AAC 320 KBPS</span>
-                                <span class="telemetry-pill location" id="spotlight-location">LIMA, PERÚ</span>
+                        <!-- Essential Metadata -->
+                        <div class="spotlight-content">
+                            <div class="spotlight-meta-pill">
+                                <span class="dot-live"></span>
+                                <span class="spotlight-live-txt">EN VIVO</span>
+                                <span class="spotlight-sep">•</span>
+                                <span class="spotlight-location" id="spotlight-location">LIMA, PERÚ</span>
                             </div>
-                            <h1 class="stage-heading" id="spotlight-title">Radiomar 106.3 FM</h1>
-                            <div class="stage-genre-row">
-                                <span class="stage-genre-badge" id="spotlight-tag">SALSA • TROPICAL</span>
-                                <p class="stage-tagline" id="spotlight-desc">Transmisión satelital de alta fidelidad acústica sin interrupciones.</p>
-                            </div>
-                            <div class="stage-action-bar">
-                                <button class="btn-stage-play" id="btn-spotlight-play">
-                                    <span class="material-icons-round">play_arrow</span>
-                                    <span>ESCUCHAR EN DIRECTO</span>
-                                </button>
-                                <button class="btn-stage-fav" id="btn-spotlight-fav" title="Agregar a Favoritos">
-                                    <span class="material-icons-round">favorite_border</span>
-                                </button>
+                            <h1 class="spotlight-heading" id="spotlight-title">Radiomar 106.3 FM</h1>
+                            <div class="spotlight-tags-wrap">
+                                <span class="spotlight-genre-tag" id="spotlight-tag">SALSA • TROPICAL</span>
                             </div>
                         </div>
 
-                        <!-- Real-time Equalizer Wave Visualizer Bars -->
-                        <div class="stage-equalizer" id="stage-equalizer">
-                            <div class="eq-bar bar-1"></div>
-                            <div class="eq-bar bar-2"></div>
-                            <div class="eq-bar bar-3"></div>
-                            <div class="eq-bar bar-4"></div>
-                            <div class="eq-bar bar-5"></div>
-                            <div class="eq-bar bar-6"></div>
-                            <div class="eq-bar bar-7"></div>
-                            <div class="eq-bar bar-8"></div>
+                        <!-- Quick Actions & Equalizer -->
+                        <div class="spotlight-actions">
+                            <div class="stage-equalizer" id="stage-equalizer">
+                                <div class="eq-bar bar-1"></div>
+                                <div class="eq-bar bar-2"></div>
+                                <div class="eq-bar bar-3"></div>
+                                <div class="eq-bar bar-4"></div>
+                                <div class="eq-bar bar-5"></div>
+                                <div class="eq-bar bar-6"></div>
+                            </div>
+                            <button class="btn-spotlight-play" id="btn-spotlight-play">
+                                <span class="material-icons-round">play_arrow</span>
+                                <span>ESCUCHAR</span>
+                            </button>
+                            <button class="btn-spotlight-fav" id="btn-spotlight-fav" title="Agregar a Favoritos">
+                                <span class="material-icons-round">favorite_border</span>
+                            </button>
                         </div>
                     </div>
                 </section>
