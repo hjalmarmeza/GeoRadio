@@ -729,12 +729,12 @@ body {
 }
 
 /* ==========================================================================
-   SECTION TITLE ROW & VIEW MODE TOGGLE (OPTION C)
+   APPLE-STYLE SECTION HEADER & SEGMENTED VIEW SWITCHER
    ========================================================================== */
 .section-title-row {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 8px;
     margin-bottom: 1.15rem;
     width: 100%;
     box-sizing: border-box;
@@ -744,68 +744,50 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
     width: 100%;
     box-sizing: border-box;
 }
 
-.title-heading-wrap {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    flex: 1;
-}
-
 .section-title-row h2 {
-    font-size: 1.38rem;
+    font-size: 1.35rem;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     color: #ffffff;
     margin: 0;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    flex: 1;
 }
 
-.section-title-row .highlight {
-    color: var(--ambient-2);
-}
-
-.grid-subtitle {
-    font-size: 0.78rem;
-    color: var(--text-dim);
-    line-height: 1.35;
-    margin: 0;
-    word-break: break-word;
-}
-
-/* View Mode Switcher Capsule */
+/* Apple-Style Segmented View Switcher (Icons Only) */
 .view-mode-toggle {
     display: flex;
     align-items: center;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 999px;
     padding: 3px;
-    gap: 3px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    gap: 2px;
     flex-shrink: 0;
 }
 
 .btn-view-mode {
     display: flex;
     align-items: center;
-    gap: 5px;
+    justify-content: center;
+    width: 32px;
+    height: 28px;
+    border-radius: 999px;
     background: transparent;
     border: none;
-    color: var(--text-dim);
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 0.64rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
+    color: var(--text-muted);
     cursor: pointer;
     transition: all 0.2s var(--ease-spring);
+    padding: 0;
+}
+
+.btn-view-mode .material-icons-round {
+    font-size: 1.15rem;
 }
 
 .btn-view-mode:hover {
@@ -813,9 +795,86 @@ body {
 }
 
 .btn-view-mode.active {
-    background: #ffffff;
-    color: #09090b;
-    box-shadow: 0 2px 10px rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* Apple iOS Standard Search Capsule */
+.apple-search-capsule {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 38px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 0 12px;
+    gap: 8px;
+    box-sizing: border-box;
+    transition: all 0.25s var(--ease-spring);
+}
+
+.apple-search-capsule:focus-within {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15);
+}
+
+.apple-search-capsule .search-icon {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    flex-shrink: 0;
+}
+
+.apple-search-capsule input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.apple-search-capsule input::placeholder {
+    color: rgba(255, 255, 255, 0.32);
+    font-size: 0.82rem;
+}
+
+.btn-search-clear {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.2s;
+}
+
+.btn-search-clear:hover {
+    color: #ffffff;
+}
+
+.btn-search-clear.hidden {
+    display: none !important;
+}
+
+.btn-search-clear .material-icons-round {
+    font-size: 1.1rem;
+}
+
+.grid-subtitle {
+    font-size: 0.74rem;
+    color: var(--text-dim);
+    line-height: 1.35;
+    margin: 0;
+    word-break: break-word;
 }
 
 .btn-view-mode .material-icons-round {
@@ -1841,10 +1900,19 @@ body {
 
     .section-title-header {
         gap: 8px;
+        width: 100%;
+    }
+
+    .title-heading-wrap {
+        gap: 6px;
     }
 
     .section-title-row h2 {
-        font-size: 1.22rem;
+        font-size: 1.25rem;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        overflow: visible;
+        text-overflow: clip;
     }
 
     .grid-subtitle {

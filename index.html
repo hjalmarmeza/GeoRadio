@@ -41,8 +41,8 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="css/style.css?v=v10-visionos">
-    <link rel="stylesheet" href="css/premium.css?v=v6-visionos">
+    <link rel="stylesheet" href="css/style.css?v=v11-visionos">
+    <link rel="stylesheet" href="css/premium.css?v=v7-visionos">
 
     <!-- Leaflet (Maps) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -300,19 +300,6 @@
                 </div>
             </div>
 
-            <div class="decor-line"></div>
-
-            <div class="stats-mini">
-                <div class="stat">
-                    <span class="stat-val" id="count-stations">0</span>
-                    <span class="stat-label">FRECUENCIAS EN EL RADAR</span>
-                </div>
-                <div class="stat-telemetry">
-                    <span class="signal-tag"><span class="dot-live"></span> SATÉLITE ACTIVO</span>
-                    <span class="codec-tag">AUDIO HI-FI</span>
-                </div>
-            </div>
-
             <!-- Admin Tools (Hidden by default) -->
             <div id="admin-tools" class="admin-tools hidden">
                 <div class="decor-line"></div>
@@ -414,24 +401,31 @@
                     </button>
                 </div>
 
+                <!-- Apple-Style Section Header -->
                 <div class="section-title-row">
                     <div class="section-title-header">
-                        <div class="title-heading-wrap">
-                            <h2 id="grid-title">Dial <span class="highlight">en Directo</span></h2>
-                        </div>
+                        <h2 id="grid-title">Emisoras</h2>
 
-                        <!-- Dual View Mode Switcher (Grid Studio vs List Hi-Fi) -->
+                        <!-- Apple-Style Segmented View Switcher (Icons Only: Grid vs List) -->
                         <div class="view-mode-toggle" id="view-mode-toggle">
-                            <button class="btn-view-mode active" id="btn-view-grid" title="Vista Cuadrícula Studio">
+                            <button class="btn-view-mode active" id="btn-view-grid" title="Vista Cuadrícula">
                                 <span class="material-icons-round">grid_view</span>
-                                <span class="view-mode-label">MALLA</span>
                             </button>
-                            <button class="btn-view-mode" id="btn-view-list" title="Vista Lista Compacta Hi-Fi">
+                            <button class="btn-view-mode" id="btn-view-list" title="Vista Lista">
                                 <span class="material-icons-round">view_stream</span>
-                                <span class="view-mode-label">LISTA HI-FI</span>
                             </button>
                         </div>
                     </div>
+
+                    <!-- Apple iOS Standard Search Capsule -->
+                    <div class="apple-search-capsule" id="apple-search-capsule">
+                        <span class="material-icons-round search-icon">search</span>
+                        <input type="text" id="quick-search-input" placeholder="Buscar emisora o frecuencia..." autocomplete="off">
+                        <button class="btn-search-clear hidden" id="btn-search-clear" title="Limpiar">
+                            <span class="material-icons-round">cancel</span>
+                        </button>
+                    </div>
+
                     <span class="grid-subtitle" id="grid-subtitle">Señales transmitiendo en vivo con audio digital sin pérdidas</span>
                 </div>
 
@@ -568,7 +562,7 @@
     </div>
 
     <!-- Scripts -->
-    <script type="module" src="js/app.js?v=v10-visionos"></script>
+    <script type="module" src="js/app.js?v=v11-visionos"></script>
     <script>
         // --- FORCE REFRESH SERVICE WORKER MECHANISM ---
         if ('serviceWorker' in navigator) {

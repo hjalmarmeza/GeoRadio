@@ -291,8 +291,140 @@ async function init() {
     }
 }
 
+// --- Web Haptics Engine (Pilar 2) ---
+function triggerHaptic(type = 'light') {
+    if (!('vibrate' in navigator)) return;
+    try {
+        if (type === 'light') navigator.vibrate(8);
+        else if (type === 'medium') navigator.vibrate(16);
+        else if (type === 'success') navigator.vibrate([10, 30, 15]);
+        else if (type === 'toggle') navigator.vibrate([6, 20, 8]);
+    } catch (e) { }
+}
+
+// --- Quick Instant Search Engine (Apple Search Capsule) ---
+function setupQuickSearch() {
+    const input = document.getElementById('quick-search-input');
+    const btnClear = document.getElementById('btn-search-clear');
+    if (!input) return;
+
+    const performSearch = (val) => {
+        const term = normalizeText(val);
+        if (btnClear) btnClear.classList.toggle('hidden', val.length === 0);
+
+        if (state.currentView === 'explore') {
+            if (!state.stations) return;
+            const filtered = term 
+                ? state.stations.filter(s => normalizeText(s.name).includes(term) || normalizeText(s.tags).includes(term))
+                : state.stations;
+            renderStationsList(el.stationsGrid, filtered);
+            if (el.totalStations) el.totalStations.textContent = filtered.length;
+        } else if (state.currentView === 'favorites') {
+            const favs = Storage.getFavoriteStations();
+            const filtered = term
+                ? favs.filter(s => normalizeText(s.name).includes(term) || normalizeText(s.tags).includes(term))
+                : favs;
+            renderStationsList(el.favoritesGrid, filtered);
+        } else if (state.currentView === 'trends') {
+            if (!state.trends) return;
+            const filtered = term
+                ? state.trends.filter(s => normalizeText(s.name).includes(term) || normalizeText(s.tags).includes(term))
+                : state.trends;
+            renderStationsList(el.trendsGrid, filtered);
+        }
+    };
+
+    input.addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        performSearch(val);
+        if (el.searchInput && el.searchInput.value !== val) {
+            el.searchInput.value = val;
+        }
+    });
+
+    if (btnClear) {
+        btnClear.addEventListener('click', () => {
+            triggerHaptic('light');
+            input.value = '';
+            btnClear.classList.add('hidden');
+            performSearch('');
+            if (el.searchInput) el.searchInput.value = '';
+            input.focus();
+        });
+    }
+
+    if (el.searchInput) {
+        el.searchInput.addEventListener('input', (e) => {
+            if (input && input.value !== e.target.value) {
+                input.value = e.target.value;
+                if (btnClear) btnClear.classList.toggle('hidden', e.target.value.trim().length === 0);
+            }
+        });
+    }
+}
+
+// --- Spotlight Hero Gesture Engine (Pilar 2: Swipe Navigation) ---
+function setupSpotlightGestures() {
+    const spot = document.getElementById('station-spotlight');
+    if (!spot) return;
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchDeltaX = 0;
+    let isSwiping = false;
+
+    spot.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchDeltaX = 0;
+        isSwiping = true;
+    }, { passive: true });
+
+    spot.addEventListener('touchmove', (e) => {
+        if (!isSwiping) return;
+        const currentX = e.touches[0].clientX;
+        const currentY = e.touches[0].clientY;
+        touchDeltaX = currentX - touchStartX;
+        const deltaY = currentY - touchStartY;
+
+        // If vertical scroll is dominating, cancel horizontal swipe
+        if (Math.abs(deltaY) > Math.abs(touchDeltaX)) {
+            return;
+        }
+
+        // Tactile elastic resistance while swiping
+        if (Math.abs(touchDeltaX) < 140) {
+            spot.style.transform = `translateX(${touchDeltaX * 0.28}px)`;
+        }
+    }, { passive: true });
+
+    spot.addEventListener('touchend', () => {
+        if (!isSwiping) return;
+        isSwiping = false;
+
+        spot.style.transition = 'transform 0.28s cubic-bezier(0.16, 1, 0.3, 1)';
+        spot.style.transform = '';
+        setTimeout(() => { spot.style.transition = ''; }, 300);
+
+        if (touchDeltaX < -50) {
+            // Swipe Left -> Next Station
+            triggerHaptic('medium');
+            playNextStation();
+        } else if (touchDeltaX > 50) {
+            // Swipe Right -> Prev Station
+            triggerHaptic('medium');
+            playPreviousStation();
+        }
+    });
+}
+
 // --- Event Listeners ---
 function setupEventListeners() {
+    // Quick Search (Pilar 1) & Spotlight Gestures (Pilar 2)
+    setupQuickSearch();
+    setupSpotlightGestures();
+
     // Country Change
     el.countrySelect.addEventListener('change', async (e) => {
         const country = e.target.value;
@@ -356,9 +488,9 @@ function setupEventListeners() {
     });
 
     // Player Transport Controls
-    if (el.btnPlay) el.btnPlay.addEventListener('click', () => player.toggle());
-    if (el.btnPrev) el.btnPrev.addEventListener('click', playPreviousStation);
-    if (el.btnNext) el.btnNext.addEventListener('click', playNextStation);
+    if (el.btnPlay) el.btnPlay.addEventListener('click', () => { triggerHaptic('medium'); player.toggle(); });
+    if (el.btnPrev) el.btnPrev.addEventListener('click', () => { triggerHaptic('light'); playPreviousStation(); });
+    if (el.btnNext) el.btnNext.addEventListener('click', () => { triggerHaptic('light'); playNextStation(); });
 
     // Volume Slider & Mute Toggle
     if (el.volumeSlider) {
@@ -664,6 +796,7 @@ function updateSpotlight(station) {
             <span>${isThisPlaying ? 'PAUSAR' : 'ESCUCHAR'}</span>
         `;
         btnPlay.onclick = () => {
+            triggerHaptic('medium');
             if (state.currentStation && state.currentStation.stationuuid === station.stationuuid) {
                 player.toggle();
             } else {
@@ -677,6 +810,7 @@ function updateSpotlight(station) {
         btnFav.className = `btn-spotlight-fav ${isFav ? 'active' : ''}`;
         btnFav.querySelector('span').textContent = isFav ? 'favorite' : 'favorite_border';
         btnFav.onclick = () => {
+            triggerHaptic('success');
             const added = Storage.toggleFavoriteStation(station);
             btnFav.className = `btn-spotlight-fav ${added ? 'active' : ''}`;
             btnFav.querySelector('span').textContent = added ? 'favorite' : 'favorite_border';
@@ -687,7 +821,7 @@ function updateSpotlight(station) {
 
 // --- Logic ---
 async function loadStations(country, city) {
-    if (el.gridTitle) el.gridTitle.innerHTML = 'Dial <span class="highlight">en Directo</span>';
+    if (el.gridTitle) el.gridTitle.textContent = 'Emisoras';
     const subtitle = document.getElementById('grid-subtitle');
     if (subtitle) subtitle.textContent = `Señales transmitiendo en vivo con audio digital sin pérdidas`;
 
@@ -771,7 +905,7 @@ function switchView(viewName) {
         }
 
         if (state.selectedCity) {
-            el.gridTitle.innerHTML = 'Dial <span class="highlight">en Directo</span>';
+            el.gridTitle.textContent = 'Emisoras';
         } else {
             el.gridTitle.innerHTML = 'Explora el <span class="highlight">Mundo</span>';
         }
@@ -897,8 +1031,8 @@ function setupViewModeToggle() {
         });
     };
 
-    if (btnGrid) btnGrid.addEventListener('click', () => setMode('grid'));
-    if (btnList) btnList.addEventListener('click', () => setMode('list'));
+    if (btnGrid) btnGrid.addEventListener('click', () => { triggerHaptic('toggle'); setMode('grid'); });
+    if (btnList) btnList.addEventListener('click', () => { triggerHaptic('toggle'); setMode('list'); });
 
     const savedMode = localStorage.getItem('georadio_view_mode') || 'grid';
     setMode(savedMode);
@@ -984,6 +1118,7 @@ function renderStationsList(container, stations, isFavView = false) {
         // Click on card plays
         card.addEventListener('click', (e) => {
             if (e.target.closest('.btn-fav') || e.target.closest('.btn-whatsapp')) return;
+            triggerHaptic('light');
             if (state.currentStation && state.currentStation.stationuuid === station.stationuuid) {
                 player.toggle();
             } else {
@@ -995,6 +1130,7 @@ function renderStationsList(container, stations, isFavView = false) {
         const btnFav = card.querySelector('.btn-fav');
         btnFav.addEventListener('click', (e) => {
             e.stopPropagation();
+            triggerHaptic('success');
             const added = Storage.toggleFavoriteStation(station);
 
             if (added) {
