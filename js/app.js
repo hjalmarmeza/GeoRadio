@@ -394,8 +394,8 @@ function setupEventListeners() {
     // Genre Quick Filter Chips
     setupGenreChips();
 
-    // Studio Sidebar Navigation & Mobile Navigation
-    document.querySelectorAll('.sidebar-nav-item, .mobile-nav .nav-item').forEach(item => {
+    // VisionOS Spatial Header Navigation & Mobile Navigation
+    document.querySelectorAll('.spatial-view-btn, .sidebar-nav-item, .mobile-nav .nav-item').forEach(item => {
         const view = item.dataset.view;
         if (view && view !== 'filters') {
             item.addEventListener('click', () => {
@@ -403,6 +403,44 @@ function setupEventListeners() {
                 if (window.innerWidth <= 768) toggleFilters(false);
             });
         }
+    });
+
+    // Tuner Toggle Button in Header
+    const btnTuner = document.getElementById('btn-tuner-toggle');
+    if (btnTuner) {
+        btnTuner.addEventListener('click', () => {
+            toggleFilters();
+        });
+    }
+
+    // Global Region Quick Hubs
+    document.querySelectorAll('.hub-pill').forEach(pill => {
+        pill.addEventListener('click', async () => {
+            document.querySelectorAll('.hub-pill').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+
+            const targetCountry = pill.dataset.country;
+            const targetCity = pill.dataset.city;
+
+            if (el.countrySelect) {
+                el.countrySelect.value = targetCountry;
+                state.selectedCountry = targetCountry;
+                localStorage.setItem('georadio_selected_country', targetCountry);
+                updateFavCountryButton(targetCountry);
+
+                const cities = await API.getCities(targetCountry);
+                populateSelect(el.citySelect, cities.map(c => c.name), "Selecciona ciudad...", 'city', targetCountry);
+                el.citySelect.disabled = false;
+                el.cityGroup.classList.remove('disabled');
+
+                el.citySelect.value = targetCity;
+                state.selectedCity = targetCity;
+                localStorage.setItem('georadio_selected_city', targetCity);
+                updateFavCityButton(targetCity);
+
+                await loadStations(targetCountry, targetCity);
+            }
+        });
     });
 
     if (el.navFilterToggle) el.navFilterToggle.addEventListener('click', () => toggleFilters());
@@ -564,6 +602,38 @@ function filterByGenre(genre) {
     if (el.totalStations) el.totalStations.textContent = filtered.length;
 }
 
+// --- Reactive Ambient Color System ---
+function updateAmbientColor(genreOrTags) {
+    const root = document.documentElement;
+    const t = (genreOrTags || '').toLowerCase();
+    
+    if (t.includes('salsa') || t.includes('tropical') || t.includes('cumbia')) {
+        root.style.setProperty('--ambient-1', '#f43f5e'); // Warm Rose
+        root.style.setProperty('--ambient-2', '#f59e0b'); // Amber Gold
+        root.style.setProperty('--ambient-3', '#ec4899'); // Magenta
+    } else if (t.includes('rock') || t.includes('metal') || t.includes('classic')) {
+        root.style.setProperty('--ambient-1', '#38bdf8'); // Sky Ice
+        root.style.setProperty('--ambient-2', '#6366f1'); // Indigo
+        root.style.setProperty('--ambient-3', '#a855f7'); // Violet
+    } else if (t.includes('balada') || t.includes('romant') || t.includes('love')) {
+        root.style.setProperty('--ambient-1', '#fb7185'); // Soft Rose
+        root.style.setProperty('--ambient-2', '#c084fc'); // Lavender
+        root.style.setProperty('--ambient-3', '#f472b6'); // Pink
+    } else if (t.includes('pop') || t.includes('dance') || t.includes('urban') || t.includes('reggaeton')) {
+        root.style.setProperty('--ambient-1', '#8b5cf6'); // Violet
+        root.style.setProperty('--ambient-2', '#06b6d4'); // Cyan
+        root.style.setProperty('--ambient-3', '#ec4899'); // Fuchsia
+    } else if (t.includes('news') || t.includes('noticia') || t.includes('deporte') || t.includes('talk')) {
+        root.style.setProperty('--ambient-1', '#10b981'); // Emerald
+        root.style.setProperty('--ambient-2', '#38bdf8'); // Cyan
+        root.style.setProperty('--ambient-3', '#059669'); // Deep Green
+    } else {
+        root.style.setProperty('--ambient-1', '#ec4899');
+        root.style.setProperty('--ambient-2', '#38bdf8');
+        root.style.setProperty('--ambient-3', '#8b5cf6');
+    }
+}
+
 // --- Hero Spotlight Banner ---
 function updateSpotlight(station) {
     const spotlightSection = document.getElementById('station-spotlight');
@@ -574,6 +644,9 @@ function updateSpotlight(station) {
         return;
     }
     spotlightSection.style.display = 'block';
+
+    // Shift ambient lighting reactively to this station's genre
+    updateAmbientColor(station.tags || station.name);
 
     const img = document.getElementById('spotlight-img');
     const blurBg = document.getElementById('spotlight-blur-bg');
@@ -601,7 +674,7 @@ function updateSpotlight(station) {
         const isThisPlaying = state.currentStation && state.currentStation.stationuuid === station.stationuuid && player.isPlaying;
         btnPlay.innerHTML = `
             <span class="material-icons-round">${isThisPlaying ? 'pause' : 'play_arrow'}</span>
-            <span>${isThisPlaying ? 'PAUSAR' : 'ESCUCHAR AHORA'}</span>
+            <span>${isThisPlaying ? 'PAUSAR' : 'ESCUCHAR EN DIRECTO'}</span>
         `;
         btnPlay.onclick = () => {
             if (state.currentStation && state.currentStation.stationuuid === station.stationuuid) {
@@ -614,11 +687,11 @@ function updateSpotlight(station) {
 
     if (btnFav) {
         const isFav = Storage.isFavoriteStation(station.stationuuid);
-        btnFav.className = `btn-spotlight-fav ${isFav ? 'active' : ''}`;
+        btnFav.className = `btn-stage-fav ${isFav ? 'active' : ''}`;
         btnFav.querySelector('span').textContent = isFav ? 'favorite' : 'favorite_border';
         btnFav.onclick = () => {
             const added = Storage.toggleFavoriteStation(station);
-            btnFav.className = `btn-spotlight-fav ${added ? 'active' : ''}`;
+            btnFav.className = `btn-stage-fav ${added ? 'active' : ''}`;
             btnFav.querySelector('span').textContent = added ? 'favorite' : 'favorite_border';
             renderCurrentView();
         };
@@ -629,7 +702,18 @@ function updateSpotlight(station) {
 async function loadStations(country, city) {
     if (el.gridTitle) el.gridTitle.innerHTML = `${city}, <span class="highlight">${country}</span>`;
     const subtitle = document.getElementById('grid-subtitle');
-    if (subtitle) subtitle.textContent = `Transmitiendo en directo desde ${city}`;
+    if (subtitle) subtitle.textContent = `Señales transmitiendo en vivo con audio digital sin pérdidas`;
+
+    // Update Header Location Chip
+    const locChip = document.getElementById('current-location-chip');
+    if (locChip) locChip.textContent = `${city.toUpperCase()}, ${country.toUpperCase()}`;
+
+    // Sync active Hub Pill if matches
+    document.querySelectorAll('.hub-pill').forEach(pill => {
+        const matches = pill.dataset.country && pill.dataset.country.toLowerCase() === country.toLowerCase() &&
+                        pill.dataset.city && pill.dataset.city.toLowerCase() === city.toLowerCase();
+        pill.classList.toggle('active', matches);
+    });
 
     showLoader(true);
 
@@ -686,8 +770,8 @@ function switchView(viewName) {
     state.currentView = viewName;
     const isMobile = window.innerWidth <= 768;
 
-    // Update Nav UI (both Desktop Sidebar and Mobile Bottom Nav)
-    document.querySelectorAll('.sidebar-nav-item, .mobile-nav .nav-item').forEach(item => {
+    // Update Nav UI (both Desktop Spatial Nav and Mobile Bottom Nav)
+    document.querySelectorAll('.spatial-view-btn, .sidebar-nav-item, .mobile-nav .nav-item').forEach(item => {
         item.classList.toggle('active', item.dataset.view === viewName);
     });
 
@@ -957,6 +1041,9 @@ function setupPlayerCallbacks() {
         if (el.playIcon) el.playIcon.textContent = "pause";
         if (el.btnPlay) el.btnPlay.classList.add('playing');
 
+        const spotSection = document.getElementById('station-spotlight');
+        if (spotSection) spotSection.classList.add('playing');
+
         // Update cards and spotlight
         if (state.currentStation) {
             updateSpotlight(state.currentStation);
@@ -976,6 +1063,9 @@ function setupPlayerCallbacks() {
         }
         if (el.playIcon) el.playIcon.textContent = "play_arrow";
         if (el.btnPlay) el.btnPlay.classList.remove('playing');
+
+        const spotSection = document.getElementById('station-spotlight');
+        if (spotSection) spotSection.classList.remove('playing');
 
         if (state.currentStation) {
             updateSpotlight(state.currentStation);
