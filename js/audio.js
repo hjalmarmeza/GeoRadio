@@ -1,7 +1,12 @@
 export class RadioPlayer {
     constructor() {
         this.audio = new Audio();
+        this.audio.setAttribute('playsinline', '');
         this.isPlaying = false;
+        this.shouldPlay = false;
+        this.isInterrupted = false;
+        this._isSwitchingSrc = false;
+        this.pausedAt = 0;
 
         // Hooks for UI updates (to be set by app)
         this.onPlay = null;
@@ -11,31 +16,73 @@ export class RadioPlayer {
         this.onTimerEnd = null; // New hook
 
         this.sleepTimerId = null;
+        this.retryTimerId = null;
         this.retryCount = 0;
         this.maxRetries = 3;
         this.currentUrl = null;
 
+        this._initAudioSession();
         this._initListeners();
+    }
+
+    _initAudioSession() {
+        // iOS 16.4+ / Safari PWA Audio Session API for clean call & Siri interruptions
+        if ('audioSession' in navigator) {
+            try {
+                navigator.audioSession.type = 'playback';
+                navigator.audioSession.addEventListener('statechange', () => {
+                    const sessionState = navigator.audioSession.state;
+                    if (sessionState === 'interrupted') {
+                        this.isInterrupted = true;
+                        this.pause();
+                    } else if (sessionState === 'active') {
+                        this.isInterrupted = false;
+                    }
+                });
+            } catch (e) {
+                console.warn('AudioSession configuration skipped:', e);
+            }
+        }
+    }
+
+    _clearRetryTimer() {
+        if (this.retryTimerId) {
+            clearTimeout(this.retryTimerId);
+            this.retryTimerId = null;
+        }
     }
 
     _initListeners() {
         this.audio.addEventListener('error', (e) => {
+            // Ignore errors when intentionally paused, stopped, or interrupted by a call
+            if (!this.shouldPlay || this.isInterrupted || !this.audio.getAttribute('src')) {
+                return;
+            }
             console.error('Audio Error:', e);
             if (this.retryCount < this.maxRetries && this.currentUrl) {
                 this.retryCount++;
                 console.log(`Retrying connection... Attempt ${this.retryCount}`);
                 if (this.onLoadStart) this.onLoadStart();
-                setTimeout(() => {
+                this._clearRetryTimer();
+                this.retryTimerId = setTimeout(() => {
+                    this.retryTimerId = null;
+                    if (!this.shouldPlay || this.isInterrupted) return;
                     this.play(this.currentUrl, true);
                 }, 2500);
             } else {
+                this._isSwitchingSrc = false;
+                this.shouldPlay = false;
                 if (this.onError) this.onError(e);
                 this.isPlaying = false;
             }
         });
 
         this.audio.addEventListener('playing', () => {
+            this._isSwitchingSrc = false;
+            this.isInterrupted = false;
             this.isPlaying = true;
+            this.shouldPlay = true;
+            this.retryCount = 0;
             if (this.onPlay) this.onPlay();
             if (this.canvas && !this.animationId) this._animateVisualizer();
             if ('mediaSession' in navigator) {
@@ -44,7 +91,11 @@ export class RadioPlayer {
         });
 
         this.audio.addEventListener('pause', () => {
+            if (this._isSwitchingSrc) return;
             this.isPlaying = false;
+            this.shouldPlay = false;
+            this._clearRetryTimer();
+            this.pausedAt = Date.now();
             if (this.onPause) this.onPause();
             if ('mediaSession' in navigator) {
                 navigator.mediaSession.playbackState = 'paused';
@@ -52,16 +103,15 @@ export class RadioPlayer {
         });
 
         this.audio.addEventListener('waiting', () => {
+            if (!this.shouldPlay) return;
             if (this.onLoadStart) this.onLoadStart();
         });
 
         if ('mediaSession' in navigator) {
-            navigator.mediaSession.setActionHandler('play', () => this.toggle());
-            navigator.mediaSession.setActionHandler('pause', () => this.toggle());
-            navigator.mediaSession.setActionHandler('stop', () => {
-                this.audio.pause();
-                this.audio.src = '';
-            });
+            // Explicit non-toggling handlers prevent OS call 'pause' signals from re-triggering play()
+            navigator.mediaSession.setActionHandler('play', () => this.resume());
+            navigator.mediaSession.setActionHandler('pause', () => this.pause());
+            navigator.mediaSession.setActionHandler('stop', () => this.stop());
         }
     }
 
@@ -81,23 +131,83 @@ export class RadioPlayer {
 
     play(url, isRetry = false) {
         if (!url) return;
+        this._clearRetryTimer();
+        this.isInterrupted = false;
+        this._isSwitchingSrc = true;
+        this.shouldPlay = true;
         if (!isRetry) {
             this.retryCount = 0;
             this.currentUrl = url;
         }
+        if ('audioSession' in navigator) {
+            try { navigator.audioSession.type = 'playback'; } catch (_) {}
+        }
         this.audio.src = url;
         this.audio.play().catch(e => {
+            if (e && e.name === 'AbortError') return; // Expected when rapidly switching stations
+            this._isSwitchingSrc = false;
+            this.shouldPlay = false;
             console.error("Play failed", e);
             // Don't auto-retry on play() catch, it's usually a user interaction requirement
             if (this.onError) this.onError(e);
         });
     }
 
+    pause() {
+        this._isSwitchingSrc = false;
+        this.shouldPlay = false;
+        this._clearRetryTimer();
+        this.pausedAt = Date.now();
+        if (!this.audio.paused) {
+            this.audio.pause();
+        } else {
+            this.isPlaying = false;
+            if (this.onPause) this.onPause();
+        }
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.playbackState = 'paused';
+        }
+    }
+
+    stop() {
+        this._isSwitchingSrc = false;
+        this.shouldPlay = false;
+        this._clearRetryTimer();
+        this.pausedAt = Date.now();
+        this.audio.pause();
+        this.audio.removeAttribute('src');
+        this.audio.load();
+        this.isPlaying = false;
+        if (this.onPause) this.onPause();
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.playbackState = 'none';
+        }
+    }
+
+    resume() {
+        if (!this.currentUrl) return;
+        this.isInterrupted = false;
+        const pausedDurationMs = this.pausedAt ? (Date.now() - this.pausedAt) : 0;
+        const hasSrc = Boolean(this.audio.getAttribute('src'));
+
+        // Reconnect live edge cleanly if stopped or paused for >15s (e.g. after a phone call)
+        if (!hasSrc || pausedDurationMs > 15000) {
+            this.play(this.currentUrl);
+            return;
+        }
+
+        this.shouldPlay = true;
+        this.audio.play().catch(() => {
+            // Fallback to live reconnect if the buffered stream expired while paused
+            this.play(this.currentUrl);
+        });
+    }
+
     toggle() {
         if (this.audio.paused) {
-            this.audio.play();
+            this.resume();
         } else {
-            this.audio.pause();
+            this.pause();
         }
     }
 
@@ -115,7 +225,7 @@ export class RadioPlayer {
 
         console.log(`Sleep timer set for ${minutes} minutes`);
         this.sleepTimerId = setTimeout(() => {
-            this.audio.pause();
+            this.pause();
             if (this.onTimerEnd) this.onTimerEnd();
         }, minutes * 60 * 1000);
     }
