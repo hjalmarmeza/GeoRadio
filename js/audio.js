@@ -2,10 +2,30 @@ export class RadioPlayer {
     constructor() {
         this.audio = new Audio();
         this.audio.setAttribute('playsinline', '');
+        this.audio.setAttribute('webkit-playsinline', '');
+        this.audio.preload = 'none';
+        if (this.audio.style) {
+            this.audio.style.display = 'none';
+        }
+        // Attach hidden <audio> to DOM so iOS Safari/PWA keeps lock-screen MediaSession anchored
+        if (typeof document !== 'undefined') {
+            const attachAudio = () => {
+                if (document.body && !this.audio.isConnected) {
+                    document.body.appendChild(this.audio);
+                }
+            };
+            if (document.body) {
+                attachAudio();
+            } else if (typeof document.addEventListener === 'function') {
+                document.addEventListener('DOMContentLoaded', attachAudio, { once: true });
+            }
+        }
+
         this.isPlaying = false;
         this.shouldPlay = false;
         this.isInterrupted = false;
         this._isSwitchingSrc = false;
+        this._pendingResumeOnVisible = false;
         this.pausedAt = 0;
 
         // Hooks for UI updates (to be set by app)
@@ -17,12 +37,15 @@ export class RadioPlayer {
 
         this.sleepTimerId = null;
         this.retryTimerId = null;
+        this.resumeWatchdogId = null;
         this.retryCount = 0;
         this.maxRetries = 3;
         this.currentUrl = null;
+        this._resumeStartTime = 0;
 
         this._initAudioSession();
         this._initListeners();
+        this._initVisibilityRecovery();
     }
 
     _initAudioSession() {
@@ -34,8 +57,10 @@ export class RadioPlayer {
                     const sessionState = navigator.audioSession.state;
                     if (sessionState === 'interrupted') {
                         this.isInterrupted = true;
+                        this._pendingResumeOnVisible = false;
                         this.pause();
-                    } else if (sessionState === 'active') {
+                    } else {
+                        // Both 'active' and 'inactive' mean the call/system interruption ended
                         this.isInterrupted = false;
                     }
                 });
@@ -45,10 +70,52 @@ export class RadioPlayer {
         }
     }
 
+    _initVisibilityRecovery() {
+        // Never pause when locking/hiding the screen — only recover if a lock-screen resume was gesture-blocked
+        if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                if ('audioSession' in navigator) {
+                    try { navigator.audioSession.type = 'playback'; } catch (_) {}
+                }
+                this._registerMediaSessionHandlers();
+                if (this._pendingResumeOnVisible && this.currentUrl && this.audio.paused && !this.isInterrupted) {
+                    this._pendingResumeOnVisible = false;
+                    this.resume();
+                }
+            }
+        });
+    }
+
+    _registerMediaSessionHandlers() {
+        if (!('mediaSession' in navigator)) return;
+        const safeSet = (action, handler) => {
+            try {
+                navigator.mediaSession.setActionHandler(action, handler);
+            } catch (_) {}
+        };
+        // Explicit non-toggling handlers prevent OS call 'pause' signals from re-triggering play()
+        safeSet('play', () => this.resume());
+        safeSet('pause', () => this.pause());
+        // Treat OS 'stop' (call/Bluetooth interruption) as pause so src & lock-screen play stay resumable
+        safeSet('stop', () => this.pause());
+        // Clear seek handlers for live radio streams to avoid iOS lock-screen session quirks
+        safeSet('seekto', null);
+        safeSet('seekbackward', null);
+        safeSet('seekforward', null);
+    }
+
     _clearRetryTimer() {
         if (this.retryTimerId) {
             clearTimeout(this.retryTimerId);
             this.retryTimerId = null;
+        }
+    }
+
+    _clearResumeWatchdog() {
+        if (this.resumeWatchdogId) {
+            clearTimeout(this.resumeWatchdogId);
+            this.resumeWatchdogId = null;
         }
     }
 
@@ -58,6 +125,7 @@ export class RadioPlayer {
             if (!this.shouldPlay || this.isInterrupted || !this.audio.getAttribute('src')) {
                 return;
             }
+            this._clearResumeWatchdog();
             console.error('Audio Error:', e);
             if (this.retryCount < this.maxRetries && this.currentUrl) {
                 this.retryCount++;
@@ -72,17 +140,22 @@ export class RadioPlayer {
             } else {
                 this._isSwitchingSrc = false;
                 this.shouldPlay = false;
-                if (this.onError) this.onError(e);
                 this.isPlaying = false;
+                if ('mediaSession' in navigator) {
+                    navigator.mediaSession.playbackState = 'paused';
+                }
+                if (this.onError) this.onError(e);
             }
         });
 
         this.audio.addEventListener('playing', () => {
             this._isSwitchingSrc = false;
             this.isInterrupted = false;
+            this._pendingResumeOnVisible = false;
             this.isPlaying = true;
             this.shouldPlay = true;
             this.retryCount = 0;
+            this._registerMediaSessionHandlers();
             if (this.onPlay) this.onPlay();
             if (this.canvas && !this.animationId) this._animateVisualizer();
             if ('mediaSession' in navigator) {
@@ -90,11 +163,27 @@ export class RadioPlayer {
             }
         });
 
+        this.audio.addEventListener('timeupdate', () => {
+            if (this.resumeWatchdogId && !this.audio.paused) {
+                const currentTime = this.audio.currentTime || 0;
+                if (currentTime > this._resumeStartTime + 0.2) {
+                    this._clearResumeWatchdog();
+                }
+            }
+        });
+
+        this.audio.addEventListener('ended', () => {
+            // Live streams hit EOF after playing leftover buffer if server closed socket during a call
+            if (!this.shouldPlay || this.isInterrupted || !this.currentUrl) return;
+            this._reconnectLive();
+        });
+
         this.audio.addEventListener('pause', () => {
             if (this._isSwitchingSrc) return;
             this.isPlaying = false;
             this.shouldPlay = false;
             this._clearRetryTimer();
+            this._clearResumeWatchdog();
             this.pausedAt = Date.now();
             if (this.onPause) this.onPause();
             if ('mediaSession' in navigator) {
@@ -107,12 +196,7 @@ export class RadioPlayer {
             if (this.onLoadStart) this.onLoadStart();
         });
 
-        if ('mediaSession' in navigator) {
-            // Explicit non-toggling handlers prevent OS call 'pause' signals from re-triggering play()
-            navigator.mediaSession.setActionHandler('play', () => this.resume());
-            navigator.mediaSession.setActionHandler('pause', () => this.pause());
-            navigator.mediaSession.setActionHandler('stop', () => this.stop());
-        }
+        this._registerMediaSessionHandlers();
     }
 
     setMetadata(station) {
@@ -126,13 +210,16 @@ export class RadioPlayer {
                     { src: station.favicon || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(station.name || 'R') + '&background=00f3ff&color=000', sizes: '512x512', type: 'image/png' }
                 ]
             });
+            this._registerMediaSessionHandlers();
         }
     }
 
     play(url, isRetry = false) {
         if (!url) return;
         this._clearRetryTimer();
+        this._clearResumeWatchdog();
         this.isInterrupted = false;
+        this._pendingResumeOnVisible = false;
         this._isSwitchingSrc = true;
         this.shouldPlay = true;
         if (!isRetry) {
@@ -143,20 +230,29 @@ export class RadioPlayer {
             try { navigator.audioSession.type = 'playback'; } catch (_) {}
         }
         this.audio.src = url;
-        this.audio.play().catch(e => {
-            if (e && e.name === 'AbortError') return; // Expected when rapidly switching stations
-            this._isSwitchingSrc = false;
-            this.shouldPlay = false;
-            console.error("Play failed", e);
-            // Don't auto-retry on play() catch, it's usually a user interaction requirement
-            if (this.onError) this.onError(e);
-        });
+        const playPromise = this.audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(e => {
+                if (e && e.name === 'AbortError') return; // Expected when rapidly switching stations
+                this._isSwitchingSrc = false;
+                this.shouldPlay = false;
+                this.isPlaying = false;
+                if ('mediaSession' in navigator) {
+                    navigator.mediaSession.playbackState = 'paused';
+                }
+                console.error("Play failed", e);
+                // Don't auto-retry on play() catch, it's usually a user interaction requirement
+                if (this.onError) this.onError(e);
+            });
+        }
     }
 
     pause() {
         this._isSwitchingSrc = false;
         this.shouldPlay = false;
+        this._pendingResumeOnVisible = false;
         this._clearRetryTimer();
+        this._clearResumeWatchdog();
         this.pausedAt = Date.now();
         if (!this.audio.paused) {
             this.audio.pause();
@@ -172,7 +268,9 @@ export class RadioPlayer {
     stop() {
         this._isSwitchingSrc = false;
         this.shouldPlay = false;
+        this._pendingResumeOnVisible = false;
         this._clearRetryTimer();
+        this._clearResumeWatchdog();
         this.pausedAt = Date.now();
         this.audio.pause();
         this.audio.removeAttribute('src');
@@ -184,23 +282,104 @@ export class RadioPlayer {
         }
     }
 
+    _reconnectLive() {
+        if (!this.currentUrl) return;
+        this._clearRetryTimer();
+        this._clearResumeWatchdog();
+        this.isInterrupted = false;
+        this._pendingResumeOnVisible = false;
+        this._isSwitchingSrc = true;
+        this.shouldPlay = true;
+
+        if ('audioSession' in navigator) {
+            try { navigator.audioSession.type = 'playback'; } catch (_) {}
+        }
+
+        if (this.onLoadStart) this.onLoadStart();
+
+        if (this.audio.getAttribute('src') !== this.currentUrl) {
+            this.audio.src = this.currentUrl;
+        }
+        this.audio.load();
+
+        const playPromise = this.audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(e => {
+                if (e && e.name === 'AbortError') return;
+                this._isSwitchingSrc = false;
+                this.shouldPlay = false;
+                this.isPlaying = false;
+                if ('mediaSession' in navigator) {
+                    navigator.mediaSession.playbackState = 'paused';
+                }
+                if (e && e.name === 'NotAllowedError') {
+                    this._pendingResumeOnVisible = true;
+                    if (this.onPause) this.onPause();
+                    return;
+                }
+                console.error("Live reconnect failed", e);
+                if (this.onError) this.onError(e);
+            });
+        }
+    }
+
     resume() {
         if (!this.currentUrl) return;
+        this._clearRetryTimer();
+        this._clearResumeWatchdog();
         this.isInterrupted = false;
-        const pausedDurationMs = this.pausedAt ? (Date.now() - this.pausedAt) : 0;
-        const hasSrc = Boolean(this.audio.getAttribute('src'));
+        this._pendingResumeOnVisible = false;
 
-        // Reconnect live edge cleanly if stopped or paused for >15s (e.g. after a phone call)
-        if (!hasSrc || pausedDurationMs > 15000) {
-            this.play(this.currentUrl);
+        if ('audioSession' in navigator) {
+            try { navigator.audioSession.type = 'playback'; } catch (_) {}
+        }
+
+        const hasSrc = Boolean(this.audio.getAttribute('src'));
+        const isDeadSource = !hasSrc || Boolean(this.audio.error) || Boolean(this.audio.ended) || this.audio.networkState === 3;
+
+        if (isDeadSource) {
+            this._reconnectLive();
             return;
         }
 
+        // CRITICAL FOR iOS LOCK SCREEN:
+        // Call audio.play() directly on the existing authorized <audio> element first (without reassigning src).
+        // Reassigning src inside a lock-screen MediaSession 'play' handler can drop authorization or stall on iOS WebKit.
         this.shouldPlay = true;
-        this.audio.play().catch(() => {
-            // Fallback to live reconnect if the buffered stream expired while paused
-            this.play(this.currentUrl);
-        });
+        this._resumeStartTime = this.audio.currentTime || 0;
+        const pausedDurationMs = this.pausedAt ? (Date.now() - this.pausedAt) : 0;
+
+        if (pausedDurationMs > 8000) {
+            this.resumeWatchdogId = setTimeout(() => {
+                this.resumeWatchdogId = null;
+                if (!this.shouldPlay || this.isInterrupted) return;
+                const currentTime = this.audio.currentTime || 0;
+                const hasProgressed = currentTime > this._resumeStartTime + 0.2;
+                if (!this.isPlaying || this.audio.paused || !hasProgressed) {
+                    this._reconnectLive();
+                }
+            }, 4500);
+        }
+
+        const playPromise = this.audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(e => {
+                if (e && e.name === 'AbortError') return;
+                this._clearResumeWatchdog();
+                if (e && e.name === 'NotAllowedError') {
+                    this.shouldPlay = false;
+                    this.isPlaying = false;
+                    this._pendingResumeOnVisible = true;
+                    if ('mediaSession' in navigator) {
+                        navigator.mediaSession.playbackState = 'paused';
+                    }
+                    if (this.onPause) this.onPause();
+                    return;
+                }
+                // Buffer expired or socket dead — reconnect to live edge
+                this._reconnectLive();
+            });
+        }
     }
 
     toggle() {

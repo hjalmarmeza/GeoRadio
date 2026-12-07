@@ -1,5 +1,5 @@
 import * as API from './api.js';
-import { RadioPlayer } from './audio.js?v=v32-call-audio-fix';
+import { RadioPlayer } from './audio.js?v=v33-lockscreen-resume-fix';
 import { Storage } from './storage.js';
 import { Auth } from './auth.js';
 

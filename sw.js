@@ -1,4 +1,4 @@
-const CACHE_NAME = 'georadio-v32-call-audio-fix';
+const CACHE_NAME = 'georadio-v33-lockscreen-resume-fix';
 const ASSETS = [
     './',
     './index.html',
