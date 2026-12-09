@@ -1,7 +1,7 @@
-import * as API from './api.js';
+import * as API from './api.js?v=v34-radio-search-fix';
 import { RadioPlayer } from './audio.js?v=v33-lockscreen-resume-fix';
 import { Storage } from './storage.js';
-import { Auth } from './auth.js';
+import { Auth } from './auth.js?v=v34-radio-search-fix';
 
 // --- MAINTENANCE & ADMIN LOGIC ---
 const maint = {
@@ -238,9 +238,13 @@ async function init() {
         player.startVisualizer(el.visualizerCanvas);
     }
 
-    // Load Countries
+    // Load Countries (with one automatic retry if Radio-Browser has a brief 503 outage)
     showLoader(true);
-    const countries = await API.getCountries();
+    let countries = await API.getCountries();
+    if (!countries || countries.length === 0) {
+        await new Promise(r => setTimeout(r, 2500));
+        countries = await API.getCountries();
+    }
     populateSelect(el.countrySelect, countries.map(c => c.name), "Selecciona...", 'country');
     showLoader(false);
 
@@ -264,12 +268,12 @@ async function init() {
         updateFavCountryButton(matchedCountry);
 
         const cities = await API.getCities(matchedCountry);
-        populateSelect(el.citySelect, cities.map(c => c.name), "Selecciona ciudad...", 'city', matchedCountry);
+        populateSelect(el.citySelect, cities.map(c => c.name), `Todas las ciudades (${cities.length})`, 'city', matchedCountry);
         el.citySelect.disabled = false;
         el.cityGroup.classList.remove('disabled');
 
-        const matchedCityObj = cities.find(c => c.name.toLowerCase() === targetCity.toLowerCase()) ||
-                              cities.find(c => c.name.toLowerCase() === 'lima') ||
+        const matchedCityObj = cities.find(c => normalizeText(c.name) === normalizeText(targetCity)) ||
+                              cities.find(c => normalizeText(c.name) === 'lima') ||
                               cities[0];
 
         if (matchedCityObj) {
@@ -278,7 +282,14 @@ async function init() {
             state.selectedCity = matchedCity;
             updateFavCityButton(matchedCity);
             await loadStations(matchedCountry, matchedCity);
+        } else {
+            await loadStations(matchedCountry, '');
         }
+    } else {
+        // Emergency fallback if Radio-Browser is temporarily unreachable on cold start
+        state.selectedCountry = targetCountry;
+        state.selectedCity = targetCity;
+        await loadStations(targetCountry, targetCity);
     }
 }
 
@@ -293,40 +304,80 @@ function triggerHaptic(type = 'light') {
     } catch (e) { }
 }
 
-// --- Quick Instant Search Engine (Collapsible Apple Capsule) ---
+// --- Quick Instant Search Engine (Collapsible Apple Capsule + Live Global Fallback) ---
+let _searchDebounceTimer = null;
+let _searchRequestSeq = 0;
+
+function runStationSearch(rawVal) {
+    const val = (rawVal || '').trim();
+    const term = normalizeText(val);
+    const btnClear = document.getElementById('btn-search-clear');
+    if (btnClear) btnClear.classList.toggle('hidden', val.length === 0);
+
+    if (_searchDebounceTimer) {
+        clearTimeout(_searchDebounceTimer);
+        _searchDebounceTimer = null;
+    }
+    const seq = ++_searchRequestSeq;
+
+    if (state.currentView === 'explore') {
+        const localStations = state.stations || [];
+        const localFiltered = term
+            ? localStations.filter(s =>
+                normalizeText(s.name).includes(term) ||
+                normalizeText(s.tags).includes(term) ||
+                normalizeText(s.state).includes(term)
+            )
+            : localStations;
+
+        renderStationsList(el.stationsGrid, localFiltered);
+        const countPill = document.getElementById('station-count-pill');
+        if (countPill) countPill.textContent = `${localFiltered.length} frecuencias`;
+
+        // Also query Radio-Browser API (country + global) when user types >= 2 chars
+        if (val.length >= 2 && typeof API.searchStations === 'function') {
+            _searchDebounceTimer = setTimeout(async () => {
+                try {
+                    const remoteResults = await API.searchStations(val, state.selectedCountry, 120);
+                    if (seq !== _searchRequestSeq || state.currentView !== 'explore') return;
+
+                    const seen = new Set();
+                    const merged = [];
+                    for (const st of [...localFiltered, ...remoteResults]) {
+                        const key = st.stationuuid || `${normalizeText(st.name)}|${st.url_resolved || st.url || ''}`;
+                        if (!seen.has(key)) {
+                            seen.add(key);
+                            merged.push(st);
+                        }
+                    }
+                    renderStationsList(el.stationsGrid, merged);
+                    if (countPill) countPill.textContent = `${merged.length} frecuencias`;
+                } catch (err) {
+                    console.warn('Live search fallback skipped:', err);
+                }
+            }, 320);
+        }
+    } else if (state.currentView === 'favorites') {
+        const favs = Storage.getFavoriteStations();
+        const filtered = term
+            ? favs.filter(s => normalizeText(s.name).includes(term) || normalizeText(s.tags).includes(term))
+            : favs;
+        renderStationsList(el.favoritesGrid, filtered, true);
+    } else if (state.currentView === 'trends') {
+        if (!state.trends) return;
+        const filtered = term
+            ? state.trends.filter(s => normalizeText(s.name).includes(term) || normalizeText(s.tags).includes(term))
+            : state.trends;
+        renderStationsList(el.trendsGrid, filtered);
+    }
+}
+
 function setupQuickSearch() {
     const btnReveal = document.getElementById('btn-search-reveal');
     const capsule = document.getElementById('apple-search-capsule');
     const input = document.getElementById('quick-search-input');
     const btnClear = document.getElementById('btn-search-clear');
     if (!input) return;
-
-    const performSearch = (val) => {
-        const term = normalizeText(val);
-        if (btnClear) btnClear.classList.toggle('hidden', val.length === 0);
-
-        if (state.currentView === 'explore') {
-            if (!state.stations) return;
-            const filtered = term 
-                ? state.stations.filter(s => normalizeText(s.name).includes(term) || normalizeText(s.tags).includes(term))
-                : state.stations;
-            renderStationsList(el.stationsGrid, filtered);
-            const countPill = document.getElementById('station-count-pill');
-            if (countPill) countPill.textContent = `${filtered.length} frecuencias`;
-        } else if (state.currentView === 'favorites') {
-            const favs = Storage.getFavoriteStations();
-            const filtered = term
-                ? favs.filter(s => normalizeText(s.name).includes(term) || normalizeText(s.tags).includes(term))
-                : favs;
-            renderStationsList(el.favoritesGrid, filtered);
-        } else if (state.currentView === 'trends') {
-            if (!state.trends) return;
-            const filtered = term
-                ? state.trends.filter(s => normalizeText(s.name).includes(term) || normalizeText(s.tags).includes(term))
-                : state.trends;
-            renderStationsList(el.trendsGrid, filtered);
-        }
-    };
 
     if (btnReveal && capsule) {
         btnReveal.addEventListener('click', () => {
@@ -337,15 +388,16 @@ function setupQuickSearch() {
                 input.focus();
             } else {
                 input.value = '';
+                if (el.searchInput) el.searchInput.value = '';
                 if (btnClear) btnClear.classList.add('hidden');
-                performSearch('');
+                runStationSearch('');
             }
         });
     }
 
     input.addEventListener('input', (e) => {
-        const val = e.target.value.trim();
-        performSearch(val);
+        const val = e.target.value;
+        runStationSearch(val);
         if (el.searchInput && el.searchInput.value !== val) {
             el.searchInput.value = val;
         }
@@ -356,8 +408,8 @@ function setupQuickSearch() {
             triggerHaptic('light');
             input.value = '';
             btnClear.classList.add('hidden');
-            performSearch('');
             if (el.searchInput) el.searchInput.value = '';
+            runStationSearch('');
             input.focus();
         });
     }
@@ -555,8 +607,10 @@ function setupEventListeners() {
             el.citySelect.disabled = false;
         }
 
-        toggleSearch(false);
-        el.searchInput.value = '';
+        if (el.searchInput) el.searchInput.value = '';
+        const quickInput = document.getElementById('quick-search-input');
+        if (quickInput) quickInput.value = '';
+        toggleSearch(true);
     });
 
     // City Change
@@ -583,21 +637,11 @@ function setupEventListeners() {
     });
 
     // Search Filter
-    el.searchInput.addEventListener('input', (e) => {
-        const term = normalizeText(e.target.value);
-
-        if (state.currentView === 'explore') {
-            const filtered = state.stations.filter(s => normalizeText(s.name).includes(term) || normalizeText(s.tags).includes(term));
-            renderStationsList(el.stationsGrid, filtered);
-        } else if (state.currentView === 'favorites') {
-            const favs = Storage.getFavoriteStations();
-            const filtered = favs.filter(s => normalizeText(s.name).includes(term) || normalizeText(s.tags).includes(term));
-            renderStationsList(el.favoritesGrid, filtered);
-        } else if (state.currentView === 'trends') {
-            const filtered = state.trends.filter(s => normalizeText(s.name).includes(term) || normalizeText(s.tags).includes(term));
-            renderStationsList(el.trendsGrid, filtered);
-        }
-    });
+    if (el.searchInput) {
+        el.searchInput.addEventListener('input', (e) => {
+            runStationSearch(e.target.value);
+        });
+    }
 
     // Player Transport Controls
     if (el.btnPlay) el.btnPlay.addEventListener('click', () => { triggerHaptic('medium'); player.toggle(); });
@@ -666,28 +710,43 @@ function setupEventListeners() {
     // Popular World Destinations Shortcuts in Sintonizador Sheet
     document.querySelectorAll('.chip-pop-country').forEach(chip => {
         chip.addEventListener('click', async () => {
-            const country = chip.dataset.country;
-            const city = chip.dataset.city;
+            const rawCountry = chip.dataset.country;
+            const rawCity = chip.dataset.city;
             triggerHaptic('medium');
             toggleFilters(false);
 
-            el.countrySelect.value = country;
-            state.selectedCountry = country;
-            localStorage.setItem('georadio_selected_country', country);
+            // Match against actual dropdown option values (e.g. "United States" -> "The United States Of America")
+            const countryOptions = Array.from(el.countrySelect.options).map(o => o.value).filter(Boolean);
+            const rawCountryNorm = normalizeText(rawCountry);
+            const matchedCountry = countryOptions.find(opt => normalizeText(opt) === rawCountryNorm) ||
+                                   countryOptions.find(opt => normalizeText(opt).includes(rawCountryNorm)) ||
+                                   rawCountry;
+
+            el.countrySelect.value = matchedCountry;
+            state.selectedCountry = matchedCountry;
+            localStorage.setItem('georadio_selected_country', matchedCountry);
+            updateFavCountryButton(matchedCountry);
 
             showLoader(true);
-            const cities = await API.getCities(country);
-            populateSelect(el.citySelect, cities.map(c => c.name), "Selecciona ciudad...", 'city', country);
-            el.citySelect.value = city;
-            state.selectedCity = city;
-            localStorage.setItem('georadio_selected_city', city);
+            const cities = await API.getCities(matchedCountry);
+            populateSelect(el.citySelect, cities.map(c => c.name), `Todas las ciudades (${cities.length})`, 'city', matchedCountry);
+
+            const rawCityNorm = normalizeText(rawCity);
+            const matchedCityObj = cities.find(c => normalizeText(c.name) === rawCityNorm) ||
+                                   cities.find(c => normalizeText(c.name).includes(rawCityNorm));
+            const finalCity = matchedCityObj ? matchedCityObj.name : rawCity;
+
+            el.citySelect.value = matchedCityObj ? matchedCityObj.name : '';
+            state.selectedCity = finalCity;
+            localStorage.setItem('georadio_selected_city', finalCity);
+            updateFavCityButton(finalCity);
             el.citySelect.disabled = false;
             el.cityGroup.classList.remove('disabled');
 
             if (state.currentView !== 'explore') {
                 switchView('explore');
             }
-            await loadStations(country, city);
+            await loadStations(matchedCountry, finalCity);
         });
     });
 

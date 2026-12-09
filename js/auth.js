@@ -1,4 +1,4 @@
-import { checkMaintenanceStatus } from './api.js';
+import { checkMaintenanceStatus } from './api.js?v=v34-radio-search-fix';
 
 export const Auth = {
     user: {
